@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Budgeting Planners Bagas</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+
+</script>
+  <style>
+    /* ----------------------
+       THEME: Pink / Kawaii
+       ---------------------- */
+    :root{
+      --bg: #fff7fa;
+      --panel: #ffffff;
+      --accent: #ff6fa8;
+      --accent-2: #ffbedf;
+      --muted: #7b5a6d;
+      --soft: #fff0f6;
+      --danger: #e0576a;
+      --success: #1a6b3b;
+      --card-radius: 14px;
+      --shadow: 0 10px 30px rgba(120,40,80,0.08);
+      --glass: rgba(255,255,255,0.85);
+    }
+    *{box-sizing:border-box}
+    body {
+  font-family: 'RicordiGreto', serif;
+  background: linear-gradient(180deg,#fff8fb 0%, #fff 100%);
+  color:#38172a;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+  /* === Font Import === */
+@font-face {
+  font-family: 'RicordiGreto';
+  src: url('assets/TT_Ricordi_Greto/TT_Ricordi_Greto_Trial_DemiBold.ttf') format('truetype');
+  font-display: swap; /* tampil dulu pakai fallback, ganti pas font siap */
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* === FONT === */
+@font-face {
+  font-family: 'RicordiGreto';
+  src: url('assets/TT_Ricordi_Greto/TT_Ricordi_Greto_Trial_DemiBold.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* === HEADER AREA === */
+header {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+/* Paksa semua elemen di header pakai RicordiGreto */
+header * {
+  font-family: 'RicordiGreto', serif !important;
+}
+
+/* === BRAND WRAPPER === */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* === LINE 1 (tanda petik + Budgeting) === */
+.line1 {
+  display: flex;
+  flex-direction: column; /* susun tanda petik di atas Budgeting */
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -30px; /* jarak sama baris bawah */
+  transform: translateX(-60px); /* geser kiri dikit */
+}
+
+.quote {
+  font-size: 180px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 0.8;
+  margin: 0;
+  text-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+}
+
+.title.budgeting {
+  font-size: 230px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 0;
+  padding: 0;
+  text-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* === LINE 2 (Planners + Maskot) === */
+.line2 {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: -20px;
+  transform: translateX(60px); /* geser kanan dikit */
+}
+
+/* tulisan PLANNERS */
+.title.planners {
+  font-size: 210px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 0;
+  padding: 0;
+  text-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* maskot babi */
+.line2 img {
+  position: absolute;
+  top: -150px; /* naik ke atas tulisan planners */
+  right: 300px; /* geser posisi babi ke kanan atas huruf 'ners' */
+  width: 130px;
+  height: auto;
+}
+
+    nav { display:flex; gap:8px; align-items:center; }
+    .nav-btn {
+      background:transparent; border:0; color:white; cursor:pointer; padding:8px 12px; border-radius:10px;
+      font-weight:800; display:flex; gap:8px; align-items:center;
+    }
+    .nav-btn.active { background:rgba(255,255,255,0.95); color:var(--accent); box-shadow:0 8px 18px rgba(170,60,110,0.08); }
+    .nav-btn img{ width:22px; height:22px; object-fit:contain; }
+
+    header .actions { display:flex; gap:8px; align-items:center; }
+
+    main { max-width:1100px; margin:18px auto; padding:12px; }
+
+    /* layout */
+    .page { display:none; }
+    .page.active { display:block; }
+
+    .top-row { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px; }
+    .card {
+      background:var(--panel); padding:14px; border-radius:var(--card-radius); box-shadow:var(--shadow);
+    }
+    .h1 { font-size:14px; font-weight:900; color:var(--accent); margin-bottom:8px; }
+    .big { font-size:22px; font-weight:900; color:#3a1120; }
+
+    /* home menu buttons */
+    .menu-row { display:flex; gap:12px; margin-top:12px; }
+    .menu-item {
+      flex:1; background:var(--soft); border-radius:12px; padding:14px; text-align:center; cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,0.04);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .menu-item:hover { transform: translateY(-6px); box-shadow:0 16px 28px rgba(120,40,80,0.08); }
+    .menu-item img{ width:60px; height:60px; object-fit:contain; display:block; margin:0 auto 8px; }
+
+    /* subpanel area */
+    .subpanel { margin-top:12px; display:none; }
+    .subpanel.active { display:block; }
+
+    /* source list */
+    .sources { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+    .source-row { display:flex; gap:12px; align-items:center; padding:10px; border-radius:12px; background:linear-gradient(90deg,#fff,#fff7fb); cursor:pointer; }
+    .src-icon{ width:64px; height:64px; border-radius:12px; overflow:hidden; box-shadow:0 8px 18px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center; }
+    .src-icon img{ width:100%; height:100%; object-fit:cover; }
+    .src-meta { display:flex; flex-direction:column; gap:4px; }
+    .src-name { font-weight:900; color:#4b2333 }
+    .src-sub { font-size:12px; color:var(--muted) }
+    .src-balance { margin-left:auto; font-weight:900; color:#2b1220 }
+
+    /* forms */
+    label { display:block; margin:8px 0 6px; font-weight:800; color:#5a2941; font-size:13px; }
+    input[type="text"], input[type="number"], input[type="date"], select { width:100%; padding:10px; border-radius:10px; border:1px solid #ffdfe9; background:var(--soft); font-size:14px; }
+    .btn { padding:10px 12px; border-radius:12px; border:0; background:var(--accent); color:white; font-weight:900; cursor:pointer; }
+    .btn.secondary { background:white; color:var(--accent); border:1px solid #ffd6ea; }
+    .btn.warn { background:var(--danger); }
+
+    /* icon picker grid (new) */
+    .icon-grid { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .icon-btn { width:48px; height:48px; border-radius:8px; overflow:hidden; cursor:pointer; border:2px solid transparent; display:flex; align-items:center; justify-content:center; background:var(--soft); box-shadow:0 6px 12px rgba(0,0,0,0.04); }
+    .icon-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .icon-btn.selected { border-color:rgba(255,111,168,0.9); box-shadow:0 8px 18px rgba(170,60,110,0.06); }
+
+    /* two-column panels */
+    .two-col { display:grid; grid-template-columns: 380px 1fr; gap:12px; align-items:start; }
+    .transactions { max-height:420px; overflow:auto; margin-top:8px; }
+
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th, td { padding:10px; text-align:left; border-bottom:1px dashed #ffeaf2; font-size:14px; }
+    th { font-weight:900; color:#6a2a46; font-size:13px; }
+    td.amount { text-align:right; font-weight:900; }
+
+    .muted { color:var(--muted); font-size:13px; }
+
+    /* chart layout: canvas + legend right */
+    .chart-with-legend { display:flex; gap:12px; align-items:flex-start; }
+    .chart-canvas { flex:1; min-width:200px; height:260px; }
+    .chart-legend { width:200px; display:flex; flex-direction:column; gap:8px; padding-left:8px; }
+    .legend-item { display:flex; gap:8px; align-items:center; font-weight:800; font-size:13px; color:#4a1f2f; justify-content:space-between; }
+    .legend-left { display:flex; gap:8px; align-items:center; }
+    .legend-box { width:14px; height:14px; display:inline-block; border-radius:3px; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+
+    /* small helpers */
+    .flex { display:flex; gap:8px; align-items:center; }
+    .right { margin-left:auto; }
+    .note { font-size:13px; color:#7a4a64; margin-top:8px; }
+
+    @media (max-width:980px){
+      .two-col { grid-template-columns: 1fr; }
+      .top-row { grid-template-columns: 1fr; }
+      .menu-row { flex-direction:column; }
+      .chart-with-legend { flex-direction:column; }
+      .chart-legend { width:100%; flex-direction:row; flex-wrap:wrap; gap:6px; }
+    }
+  
+    /* responsive tweaks requested */
+    /* show nav as icons only (no text labels) */
+    .nav-label{ display:none; }
+    /* ensure cards and charts do not overflow on small screens */
+    .card, canvas { max-width:100%; box-sizing:border-box; }
+    .chart-canvas { overflow-x:auto; }
+    /* force long text to wrap */
+    .src-name, .src-sub, .muted, .h1, .big { word-break:break-word; overflow-wrap:break-word; }
+    /* when a home subpanel is active, hide the top summaries & menu so the subpanel appears as its own page */
+    #page-home.home--sub-active #home-top,
+    #page-home.home--sub-active .menu-row,
+    #page-home.home--sub-active #homeSubDefault { display:none !important; }
+    #page-home.home--sub-active #homeSub { display:block; }
+    /* make homeSub appear full width when active */
+    #homeSub.full-view { margin-top:0; }
+    /* small-screen layout: stack totals and keep icons row */
+    @media (max-width:720px){
+      header { padding:12px; }
+      .brand img{ width:48px; height:48px; }
+      .top-row { grid-template-columns:1fr 1fr; gap:8px; }
+      .menu-row { flex-direction:column; }
+      nav#mainNav { display:flex; justify-content:center; gap:12px; width:100%; padding:8px 0; background:transparent; }
+      nav#mainNav .nav-btn { padding:8px; border-radius:10px; background:transparent; color:var(--accent); }
+      nav#mainNav .nav-btn img{ width:28px; height:28px; }
+      .menu-item img{ width:56px; height:56px; }
+    }
+
+/* === RESPONSIVE MODE UNTUK HP === */
+@media (max-width: 768px) {
+
+  .quote {
+    font-size: 100px;
+  }
+
+  .title.budgeting {
+    font-size: 120px;
+  }
+
+  .title.planners {
+    font-size: 110px;
+  }
+
+  .line1 {
+    transform: translateX(-20px);
+  }
+
+  .line2 {
+    transform: translateX(20px);
+    margin-top: -10px;
+  }
+
+  .line2 img {
+    width: 80px;
+    top: -90px;
+    right: 200px;
+  }
+}
+
+/* Tambahan buat layar HP kecil banget (lebar < 480px) */
+@media (max-width: 480px) {
+
+  .quote {
+    font-size: 70px;
+  }
+
+  .title.budgeting {
+    font-size: 90px;
+  }
+
+  .title.planners {
+    font-size: 80px;
+  }
+
+  .line2 img {
+    width: 60px;
+    top: -70px;
+    right: 150px;
+  }
+
+  header {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: white;
+    padding: 20px;
+  }
+
+  /* === Tambahan styling untuk kotak nominal balance === */
+  #sdBalance.big {
+  position: relative;
+  top: 0;
+  background: #ffffffcc;
+  border: 3px solid #ff70a6;
+  border-radius: 15px;
+  padding: 10px 25px;
+  display: inline-block;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  font-weight: 900;
+  font-size: 28px;
+  color: #3a1120;
+  backdrop-filter: blur(4px);
+  margin-bottom: 10px;
+}
+
+.action {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+
+</style>
+</head>
+<body>
+  <header>
+  <div class="brand">
+    <div class="line1">
+      <span class="quote">“</span>
+      <span class="title budgeting">Budgeting</span>
+    </div>
+    <div class="line2">
+      <span class="title planners">Planners</span>
+      <img src="assets/BABI_OKE.png" alt="mascot">
+    </div>
+  </div>
+</header>
+
+  <main>
+    <nav id="mainNav">
+      <button class="nav-btn active" data-page="home" aria-label="Home"><img src="assets/HOME.png" alt=""><span class="nav-label">Home</span></button>
+      <button class="nav-btn" data-page="expenses" aria-label="Expenses"><img src="assets/EXPENSES.png" alt=""><span class="nav-label">Expenses</span></button>
+      <button class="nav-btn" data-page="income" aria-label="Income"><img src="assets/INCOME.png" alt=""><span class="nav-label">Income</span></button>
+    </nav>
+    <!-- compact icon row moved below brand as requested -->
+
+    <!-- HOME PAGE -->
+    <section id="page-home" class="page active">
+      <div id="home-top" class="top-row">
+        <div class="card">
+          <div class="h1">Total Assets</div>
+          <div id="totalAssets" class="big">Rp0</div>
+          <div class="muted">Sum of all wallet balances</div>
+        </div>
+
+        <div class="card">
+          <div class="h1">Liabilities</div>
+          <div id="totalLiabilities" class="big">Rp0</div>
+          <div class="muted">Negative balances / outstanding loans</div>
+        </div>
+      </div>
+
+      <div id="homeNotice" style="margin-top:10px"></div>
+
+      <div class="menu-row">
+        <div class="menu-item" data-action="openAddWallet">
+          <img src="assets/ADD_WALLET.png" alt="">
+          <div style="font-weight:900">Add Wallet</div>
+          <div class="muted">Add a wallet / income source</div>
+        </div>
+
+        <div class="menu-item" data-action="openAddExpense">
+          <img src="assets/INPUT_EXPENSES.png" alt="">
+          <div style="font-weight:900">Add Expense</div>
+          <div class="muted">Add an expense</div>
+        </div>
+
+        <div class="menu-item" data-action="openReimburse">
+          <img src="assets/REIMBURS.png" alt="">
+          <div style="font-weight:900">Reimburse / Loans</div>
+          <div class="muted">Record loans / reimbursements</div>
+        </div>
+      </div>
+
+      <!-- dynamic content area inside Home where subpanels appear -->
+      <div id="homeSub" class="card" style="margin-top:16px">
+        <div id="homeSubDefault">
+          <div style="font-weight:900">Welcome, Bagas!</div>
+          <div class="muted">Use the buttons above to manage wallets, expenses, or reimbursements.</div>
+          <div style="margin-top:10px">
+            <div style="font-weight:900">Wallets</div>
+            <div id="homeWallets" class="sources"></div>
+          </div>
+        </div>
+
+        <!-- ADD WALLET SUBPANEL -->
+        <div id="subAddWallet" class="subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:900">Add Wallet (Add New Income Source)</div>
+            <div><button class="btn secondary" id="backFromAddWallet">Back</button></div>
+          </div>
+
+          <div style="margin-top:10px" class="two-col">
+            <div>
+              <label>Source Name</label>
+              <input id="awName" type="text" placeholder="e.g. Salary, Bonus, Savings" />
+              <label>Initial Balance</label>
+              <input id="awBalance" type="number" placeholder="e.g. 1000000" />
+              <label>Date</label>
+              <input id="awDate" type="date" />
+              <label>Upload Icon (optional)</label>
+              <input id="awIconFile" type="file" accept="image/*" />
+
+              <label>Or pick sample</label>
+              <select id="awIconPick" style="display:none">
+                <option value="">-- pick sample icon --</option>
+                <option value="assets/ICON_1.png">ICON_1</option>
+                <option value="assets/ICON_2.png">ICON_2</option>
+                <option value="assets/ICON_3.png">ICON_3</option>
+                <option value="assets/ICON_4.png">ICON_4</option>
+                <option value="assets/ICON_5.png">ICON_5</option>
+                <option value="assets/ICON_6.png">ICON_6</option>
+                <option value="assets/ICON_7.png">Wallet</option>
+                <option value="assets/ICON_8.png">Business</option>
+                <option value="assets/ICON_9.png">Graduate</option>
+                <option value="assets/ICON_10.png">Piggy</option>
+              </select>
+
+              <!-- visible icon grid (new) -->
+              <div id="awIconGrid" class="icon-grid" aria-label="Choose icon"></div>
+
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <div id="awIconPreview" class="src-icon" style="width:48px;height:48px"><img src="assets/BABI_OKE.png" alt="preview"></div>
+                <div style="margin-left:6px"><small class="muted">Selected icon</small></div>
+              </div>
+
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button class="btn" id="awAddBtn">Add New / Top Up</button>
+                <button class="btn secondary" id="awClearBtn">Clear</button>
+              </div>
+              <div class="note">If a source with the same name exists, balances will be merged automatically. <br><small class="muted">Tip: double-click a source in the list to delete it.</small></div>
+            </div>
+
+            <div>
+              <div style="font-weight:900">Existing Sources</div>
+              <div id="awList" class="sources"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOURCE DETAIL - REVISI PAKAI ICON DARI FOLDER ASSETS -->
+<div id="subSourceDetail" class="subpanel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div id="sdTitle" style="font-weight:900">Source</div>
+      <div id="sdSubtitle" class="muted">details</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn secondary" id="backFromSourceDetail">Back</button>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:12px;display:flex;justify-content:center;">
+  <div style="
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    width:100%;
+    max-width:700px;
+  ">
+
+      <!-- Kotak Balance -->
+      <div id="sdBalance" class="big"
+        style="background-color:rgba(255,182,193,0.25);
+               border:3px solid #ff6fa8;
+               border-radius:15px;
+               padding:12px 28px;
+               margin-bottom:20px;
+               font-weight:900;
+               font-size:28px;
+               color:#3a1120;
+               display:inline-block;">
+        Rp0
+      </div>
+
+      <!-- Tombol Ikon Tambah & Pindah Uang (pakai gambar dari folder assets) -->
+      <div class="action" style="display:flex;justify-content:center;gap:40px;margin-bottom:30px;">
+        
+        <!-- Tambah Uang -->
+        <div id="addMoneyIcon"
+             onclick="document.getElementById('addMoneyPanel').style.display='block'"
+             style="cursor:pointer;display:flex;align-items:center;justify-content:center;
+                    width:90px;height:90px;background:rgba(255,192,203,0.4);
+                    border-radius:20px;box-shadow:0 3px 6px rgba(0,0,0,0.1);
+                    transition:transform 0.2s;">
+          <img src="assets/tambah_uang.png" alt="Tambah Uang" style="width:60px;height:60px;object-fit:contain;">
+        </div>
+
+        <!-- Pindah Uang -->
+        <div id="transferMoneyIcon"
+             onclick="document.getElementById('transferMoneyPanel').style.display='block'"
+             style="cursor:pointer;display:flex;align-items:center;justify-content:center;
+                    width:90px;height:90px;background:rgba(255,192,203,0.4);
+                    border-radius:20px;box-shadow:0 3px 6px rgba(0,0,0,0.1);
+                    transition:transform 0.2s;">
+          <img src="assets/pindah_uang.png" alt="Pindah Uang" style="width:60px;height:60px;object-fit:contain;">
+        </div>
+
+      </div>
+
+      <!-- Form Add Money -->
+      <div id="addMoneyPanel" style="display:none;margin-top:12px;width:100%;max-width:360px;text-align:left;">
+        <div style="font-weight:900;margin-bottom:6px;">Add Money</div>
+        <label>Date</label><input id="sdAddDate" type="date">
+        <label>Amount</label><input id="sdAddAmount" type="number">
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn" id="sdAddBtn">Add Money</button>
+          <button class="btn secondary" onclick="document.getElementById('addMoneyPanel').style.display='none'">Close</button>
+        </div>
+      </div>
+
+      <!-- Form Transfer -->
+      <div id="transferMoneyPanel" style="display:none;margin-top:12px;width:100%;max-width:360px;text-align:left;">
+        <div style="font-weight:900;margin-bottom:6px;">Transfer Money</div>
+        <label>To</label><select id="sdTransferTo"></select>
+        <label>Amount</label><input id="sdTransferAmount" type="number">
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn" id="sdTransferBtn">Transfer</button>
+          <button class="btn secondary" onclick="document.getElementById('transferMoneyPanel').style.display='none'">Close</button>
+        </div>
+      </div>
+
+      <!-- Transaksi di bawah -->
+      <div style="width:100%;max-width:700px;margin-top:30px;">
+        <div style="font-weight:900;text-align:center;">Transactions (for this source)</div>
+        <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
+          <input id="sdTxSearch" type="text" placeholder="Search transactions" style="max-width:250px;">
+          <button class="btn secondary" id="sdTxFilterBtn">Filter</button>
+        </div>
+        <div class="transactions" style="margin-top:12px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th style="text-align:right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="sdTxTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+        <!-- ADD EXPENSE SUBPANEL -->
+        <div id="subAddExpense" class="subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:900">Add Expense</div>
+            <div><button class="btn secondary" id="backFromAddExpense">Back</button></div>
+          </div>
+          <div style="margin-top:10px" class="two-col">
+            <div>
+              <label>Date</label><input id="aeDate" type="date">
+              <label>Description</label><input id="aeDesc" type="text" placeholder="e.g. Fuel, Groceries">
+              <label>Amount</label><input id="aeAmount" type="number" placeholder="50000">
+              <label>Source</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="aeSource"><option value="">-- choose source --</option></select>
+                <div id="aeSourcePreview" class="src-icon" style="width:44px;height:44px"><img src="assets/BABI_OKE.png" alt=""></div>
+              </div>
+
+              <label>Pick icon for this expense (optional)</label>
+              <div id="aeIconGrid" class="icon-grid"></div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <div id="aeIconPreview" class="src-icon" style="width:40px;height:40px"><img src="assets/BABI_OKE.png" alt="preview"></div>
+                <div><small class="muted">Expense icon (optional)</small></div>
+              </div>
+
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn" id="aeAddBtn">Add Expense</button>
+                <button class="btn secondary" id="aeClearBtn">Clear</button>
+                <div id="aeWarn" class="muted right"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-weight:900">Expense Quick List (by category)</div>
+              <div id="aeQuickList" class="sources"></div>
+              <!-- inline quick-add form (appears when clicking a quick-list item) -->
+              <div id="aeQuickInline" style="display:none;margin-top:12px;padding:10px;border-radius:10px;background:linear-gradient(90deg,#fff,#fff7fb);">
+                <div style="font-weight:900" id="aqTitle">Add expense — <span id="aqDesc"></span></div>
+                <label>Date</label><input id="aqDate" type="date">
+                <label>Amount</label><input id="aqAmount" type="number" placeholder="e.g. 50000">
+                <label>Source</label>
+                <select id="aqSource"></select>
+                <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                  <button class="btn" id="aqAddBtn">Add</button>
+                  <button class="btn secondary" id="aqCancelBtn">Cancel</button>
+                </div>
+              </div>
+
+              <div style="margin-top:12px">
+                <div style="font-weight:900">All Expenses</div>
+                <div class="transactions">
+                  <table>
+                    <thead><tr><th>Date</th><th>Description</th><th>Source</th><th style="text-align:right">Amount</th></tr></thead>
+                    <tbody id="aeTxTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REIMBURS SUBPANEL -->
+        <div id="subReimburs" class="subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:900">Reimburse / Loans</div>
+            <div><button class="btn secondary" id="backFromReimburs">Back</button></div>
+          </div>
+
+          <div class="two-col" style="margin-top:10px">
+            <div>
+              <label>Date</label><input id="rDate" type="date">
+              <label>Description</label><input id="rDesc" type="text" placeholder="e.g. Borrowed by Nisa">
+              <label>Amount</label><input id="rAmount" type="number">
+              <label>Source</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select id="rSource"><option value="">-- choose source --</option></select>
+                <div id="rSourcePreview" class="src-icon" style="width:44px;height:44px"><img src="assets/BABI_OKE.png" alt=""></div>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn" id="rAddBtn">Record Loan</button>
+                <button class="btn secondary" id="rClearBtn">Clear</button>
+              </div>
+              <div class="note"><small class="muted">Tip: double-click a loan row to delete that loan record.</small></div>
+            </div>
+
+            <div>
+              <div style="font-weight:900">Loans / Reimbursements</div>
+              <div class="transactions">
+                <table>
+                  <thead><tr><th>Date</th><th>Description</th><th>Source</th><th style="text-align:right">Amount</th><th></th></tr></thead>
+                  <tbody id="rTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- end homeSub -->
+    </section>
+
+    <!-- EXPENSES PAGE -->
+    <section id="page-expenses" class="page">
+<!-- placeholder for deleted sidebar -->
+<div id="expSourceBalances" style="display:none"></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+  <div><div class="h1">Expenses</div><div class="muted">All expenses, charts and filters</div></div>
+  <div class="flex items-center gap-2">
+  <!-- toolbar icons: filter, reset, sourcebalances -->
+  <button id="expFilterBtn" class="btn-icon" title="filter">
+    <img src="assets/filter.png" alt="Filter" width="20" height="20">
+  </button>
+  <button id="expResetBtn" class="btn-icon" title="reset">
+    <img src="assets/reset.png" alt="Reset" width="20" height="20">
+  </button>
+  <button id="expSourceBtn" class="btn-icon" title="sourcebalances">
+    <img src="assets/sourcebalances.png" alt="Source Balances" width="20" height="20">
+  </button>
+</div>
+</div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px">
+          <div>
+            <div style="font-weight:900">Expense Types (donut)</div>
+            <div class="chart-with-legend" style="margin-top:8px">
+              <div style="flex:1" class="chart-canvas"><canvas id="expPieChart"></canvas></div>
+              <div id="expLegend" class="chart-legend"></div>
+            </div>
+
+            <div style="font-weight:900;margin-top:12px">Expense per Month (line)</div>
+            <div style="height:240px;margin-top:8px"><canvas id="expLineChart"></canvas></div>
+
+            <div style="margin-top:12px">
+              <div style="font-weight:900">Expense Transactions</div>
+              <div class="transactions">
+                <table>
+                  <thead><tr><th>Date</th><th>Description</th><th>Source</th><th style="text-align:right">Amount</th></tr></thead>
+                  <tbody id="expAllTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- INCOME PAGE -->
+    <section id="page-income" class="page">
+<!-- placeholder for deleted sidebar -->
+<div id="incSourceTotals" style="display:none"></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="h1">Income</div><div class="muted">All top-ups and income history</div></div>
+          <div class="flex items-center gap-2">
+  <!-- toolbar icons: filter, reset, sourcebalances -->
+  <button id="incFilterBtn" class="btn-icon" title="filter">
+    <img src="assets/filter.png" alt="Filter" width="20" height="20">
+  </button>
+  <button id="incResetBtn" class="btn-icon" title="reset">
+    <img src="assets/reset.png" alt="Reset" width="20" height="20">
+  </button>
+  <button id="incSourceBtn" class="btn-icon" title="sourcebalances">
+    <img src="assets/sourcebalances.png" alt="Source Balances" width="20" height="20">
+  </button>
+</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px">
+          <div>
+            <div style="font-weight:900">Income by Source (donut)</div>
+            <div class="chart-with-legend" style="margin-top:8px">
+              <div style="flex:1" class="chart-canvas"><canvas id="incPieChart"></canvas></div>
+              <div id="incLegend" class="chart-legend"></div>
+            </div>
+
+            <div style="font-weight:900;margin-top:12px">Income per Month (line)</div>
+            <div style="height:240px;margin-top:8px"><canvas id="incLineChart"></canvas></div>
+
+            <div style="margin-top:12px">
+              <div style="font-weight:900">Income Transactions</div>
+              <div class="transactions">
+                <table>
+                  <thead><tr><th>Date</th><th>Source</th><th style="text-align:right">Amount</th></tr></thead>
+                  <tbody id="incAllTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          
+        </div>
+      </div>
+    </section>
+
+  
+  <!-- MODALS: Filter (Expenses) -->
+  <div id="expFilterModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div style="width:360px;background:linear-gradient(180deg,#fff8fb, #ffffff);border-radius:14px;padding:16px;box-shadow:0 12px 30px rgba(120,40,80,0.12);backdrop-filter:blur(4px);position:relative;">
+      <button id="expFilterClose" style="position:absolute;right:10px;top:8px;border:0;background:transparent;font-weight:900;cursor:pointer">×</button>
+      <div style="font-weight:900;margin-bottom:8px">Filter Expenses</div>
+      <label>Description / Jenis</label>
+      <input id="expFilterDesc" type="text" placeholder="e.g. Jajan, BBM">
+      <label>From</label><input id="expFilterFrom" type="date">
+      <label>To</label><input id="expFilterTo" type="date">
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button id="expFilterApply" class="btn">Apply Filter</button>
+        <button id="expFilterCancel" class="btn secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Source Balances (Expenses) -->
+  <div id="expSourceModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div style="width:420px;background:linear-gradient(180deg,#fff8fb,#fff);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(120,40,80,0.12);position:relative;">
+      <button id="expSourceClose" style="position:absolute;right:10px;top:8px;border:0;background:transparent;font-weight:900;cursor:pointer">×</button>
+      <div style="font-weight:900;margin-bottom:8px">Total Pengeluaran per Kategori</div>
+      <div id="expSourceList" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- MODALS: Filter (Income) -->
+  <div id="incFilterModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div style="width:360px;background:linear-gradient(180deg,#fff8fb, #ffffff);border-radius:14px;padding:16px;box-shadow:0 12px 30px rgba(120,40,80,0.12);backdrop-filter:blur(4px);position:relative;">
+      <button id="incFilterClose" style="position:absolute;right:10px;top:8px;border:0;background:transparent;font-weight:900;cursor:pointer">×</button>
+      <div style="font-weight:900;margin-bottom:8px">Filter Income</div>
+      <label>Description / Jenis</label>
+      <input id="incFilterDesc" type="text" placeholder="e.g. Salary">
+      <label>From</label><input id="incFilterFrom" type="date">
+      <label>To</label><input id="incFilterTo" type="date">
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button id="incFilterApply" class="btn">Apply Filter</button>
+        <button id="incFilterCancel" class="btn secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Source Balances (Income) -->
+  <div id="incSourceModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:9999;">
+    <div style="width:420px;background:linear-gradient(180deg,#fff8fb,#fff);border-radius:14px;padding:12px;box-shadow:0 12px 30px rgba(120,40,80,0.12);position:relative;">
+      <button id="incSourceClose" style="position:absolute;right:10px;top:8px;border:0;background:transparent;font-weight:900;cursor:pointer">×</button>
+      <div style="font-weight:900;margin-bottom:8px">Total Income per Kategori</div>
+      <div id="incSourceList" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ===============================
+   App JS: state, helpers, UI wiring
+   =============================== */
+
+/* storage key */
+const STORAGE_KEY = "bp_bagas_v1";
+
+/* load/save */
+function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ return {}; } }
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* helpers */
+function uid(prefix="id"){ return prefix + "_" + Math.random().toString(36).slice(2,9); }
+function rupiah(n){ return (isNaN(Number(n))? "Rp0" : "Rp" + Number(n||0).toLocaleString('id-ID')); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ if(!iso) return "-"; const d = new Date(iso); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+
+/* initial state */
+let state = load();
+if(!state.sources) state.sources = []; /* sources: {id,name,balance,iconImage,dateAdded} */
+if(!state.transactions) state.transactions = []; /* transactions: {id,type:'income'|'expense'|'transfer'|'loan', date, desc, amount, sourceId, toSourceId, paid?, iconImage} */
+if(!state.payrollDay) state.payrollDay = 1;
+
+/* default icon path fallback */
+const DEFAULT_ICON = "assets/BABI_OKE.png";
+
+/* Chart handles */
+let expPie=null, expLine=null, incPie=null, incLine=null;
+
+/* ICONS list (1..10) */
+const ICONS = [
+  "assets/ICON_1.png","assets/ICON_2.png","assets/ICON_3.png","assets/ICON_4.png","assets/ICON_5.png",
+  "assets/ICON_6.png","assets/ICON_7.png","assets/ICON_8.png","assets/ICON_9.png","assets/ICON_10.png"
+];
+
+/* -------------------------
+   NAVIGATION: main pages
+   ------------------------- */
+const navBtns = document.querySelectorAll(".nav-btn");
+const pages = {
+  home: document.getElementById("page-home"),
+  expenses: document.getElementById("page-expenses"),
+  income: document.getElementById("page-income")
+};
+navBtns.forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const p = btn.dataset.page;
+    if(!p) return;
+    // set active class
+    navBtns.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    // show page
+    Object.values(pages).forEach(pg => pg.classList.remove("active"));
+    if(p==="home") pages.home.classList.add("active");
+    if(p==="expenses") pages.expenses.classList.add("active");
+    if(p==="income") pages.income.classList.add("active");
+    // when switching pages, hide any home subpanels
+    hideAllHomeSubpanels();
+    // ensure if we switched away from home, remove active home sub state
+    document.getElementById('page-home').classList.remove('home--sub-active');
+    // render page content
+    if(p==="home") renderHome();
+    if(p==="expenses") renderExpensesPage(filtered);
+    if(p==="income") renderIncomePage(filtered);
+  });
+});
+
+/* -------------------------
+   Render home totals & notice
+   ------------------------- */
+function computeTotals(){
+  const totalAssets = state.sources.reduce((s,x)=>s + Number(x.balance), 0);
+  const totalLiab = state.sources.reduce((s,x)=> s + (Number(x.balance) < 0 ? Number(x.balance) : 0), 0);
+  return { totalAssets, totalLiab };
+}
+
+/* compute current vs previous payroll period sums (expenses only) */
+function computePayrollComparison(){
+  const payroll = Number(state.payrollDay || 1);
+  const periods = [];
+  let cursor = new Date();
+  for(let i=0;i<2;i++){
+    const end = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+    let start;
+    if(payroll===1) start = new Date(end.getFullYear(), end.getMonth(), 1);
+    else {
+      if(end.getDate() >= payroll) start = new Date(end.getFullYear(), end.getMonth(), payroll);
+      else start = new Date(end.getFullYear(), end.getMonth()-1, payroll);
+    }
+    periods.push({ start, end });
+    cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate()-1);
+  }
+  const curSum = state.transactions.reduce((s,t)=> {
+    if(t.type !== "expense") return s;
+    const d = new Date(t.date);
+    if(d >= periods[0].start && d <= periods[0].end) return s + Number(t.amount);
+    return s;
+  }, 0);
+  const prevSum = state.transactions.reduce((s,t)=> {
+    if(t.type !== "expense") return s;
+    const d = new Date(t.date);
+    if(d >= periods[1].start && d <= periods[1].end) return s + Number(t.amount);
+    return s;
+  }, 0);
+  return { curSum, prevSum };
+}
+
+function renderHome(){
+  // totals
+  const tot = computeTotals();
+  document.getElementById("totalAssets").textContent = rupiah(tot.totalAssets);
+  document.getElementById("totalLiabilities").textContent = rupiah(tot.totalLiab);
+
+  // notice (keep Indonesian notifications per request)
+  const comp = computePayrollComparison();
+  const noticeWrap = document.getElementById("homeNotice");
+  noticeWrap.innerHTML = "";
+  if(comp.curSum < comp.prevSum){
+    const el = document.createElement("div");
+    el.style.background = "linear-gradient(90deg,#e6fff3,#f0fff8)";
+    el.style.padding = "10px"; el.style.borderRadius = "10px"; el.style.fontWeight = "900"; el.style.color = "#0f6b37";
+    el.textContent = "Yeeooookkksssssiiii, Satu Langkah Menuju Kekayaan! Selamat Lo Hemat Bulan Ini";
+    noticeWrap.appendChild(el);
+  } else if(comp.curSum > comp.prevSum){
+    const el = document.createElement("div");
+    el.style.background = "linear-gradient(90deg,#fff0f6,#ffeef4)";
+    el.style.padding = "10px"; el.style.borderRadius = "10px"; el.style.fontWeight = "900"; el.style.color = "#7a1a1a";
+    el.textContent = "Busssssseeetttttttttt!!!!!!! Boros amat gila, Bahagia lu jd miskin?";
+    noticeWrap.appendChild(el);
+  }
+
+  // render wallets list in home
+  renderHomeWallets();
+}
+
+/* render home wallets list */
+function renderHomeWallets(){
+  const wrap = document.getElementById("homeWallets");
+  wrap.innerHTML = "";
+  if(state.sources.length === 0){
+    wrap.innerHTML = "<div class='muted'>No wallets yet. Use Add Wallet to create one.</div>";
+    return;
+  }
+  state.sources.forEach(s=>{
+    const div = document.createElement("div"); div.className = "source-row";
+    div.innerHTML = `<div class="src-icon"><img src="${s.iconImage || DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${s.name}</div><div class="src-sub">Added ${fmtDate(s.dateAdded)}</div></div>
+      <div class="src-balance">${rupiah(s.balance)}</div>`;
+    div.addEventListener("click", ()=> openSourceDetail(s.id));
+    // double-click to delete single source
+    div.addEventListener("dblclick", (ev)=> { ev.stopPropagation(); if(!confirm("Delete this source? This will remove it from wallets and clear the source association from related transactions.")) return; deleteSource(s.id); });
+    wrap.appendChild(div);
+  });
+}
+
+/* -------------------------
+   Home subpanel controls
+   ------------------------- */
+function hideAllHomeSubpanels(){
+  document.querySelectorAll(".subpanel").forEach(el=> el.classList.remove("active"));
+  document.getElementById("homeSubDefault").style.display = "block";
+  document.getElementById('page-home').classList.remove('home--sub-active');
+  document.getElementById('homeSub').classList.remove('full-view');
+}
+function showSubpanel(id){
+  document.getElementById("homeSubDefault").style.display = "none";
+  document.querySelectorAll(".subpanel").forEach(el=> el.classList.remove("active"));
+  const el = document.getElementById(id);
+  if(el) el.classList.add("active");
+  // mark home page as showing a full subpage so other home pieces hide
+  document.getElementById('page-home').classList.add('home--sub-active');
+  document.getElementById('homeSub').classList.add('full-view');
+}
+
+/* wire menu items */
+document.querySelectorAll(".menu-item").forEach(mi=>{
+  mi.addEventListener("click", ()=>{
+    const action = mi.dataset.action;
+    if(action === "openAddWallet") {
+      showSubpanel("subAddWallet");
+      renderAwList();
+      renderIconGrid("awIconGrid", (icon)=>{
+        awSelectedIcon = icon;
+        document.getElementById("awIconPreview").querySelector("img").src = icon || DEFAULT_ICON;
+      });
+    }
+    if(action === "openAddExpense") {
+      showSubpanel("subAddExpense");
+      populateSourceSelects();
+      renderAeQuickList();
+      renderAeTx();
+      renderIconGrid("aeIconGrid", (icon)=>{
+        aeSelectedIcon = icon;
+        document.getElementById("aeIconPreview").querySelector("img").src = icon || DEFAULT_ICON;
+      });
+    }
+    if(action === "openReimburse") {
+      showSubpanel("subReimburs");
+      populateSourceSelects();
+      renderReimbursList();
+    }
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+  });
+});
+
+/* back buttons */
+document.getElementById("backFromAddWallet").addEventListener("click", ()=> { hideAllHomeSubpanels(); document.getElementById("homeSubDefault").style.display = "block"; });
+document.getElementById("backFromAddExpense").addEventListener("click", ()=> { hideAllHomeSubpanels(); document.getElementById("homeSubDefault").style.display = "block"; });
+document.getElementById("backFromReimburs").addEventListener("click", ()=> { hideAllHomeSubpanels(); document.getElementById("homeSubDefault").style.display = "block"; });
+document.getElementById("backFromSourceDetail").addEventListener("click", ()=> { hideAllHomeSubpanels(); document.getElementById("homeSubDefault").style.display = "block"; });
+
+/* -------------------------
+   Add Wallet: merge behavior, upload icon
+   ------------------------- */
+const awName = document.getElementById("awName");
+const awBalance = document.getElementById("awBalance");
+const awDate = document.getElementById("awDate");
+const awIconFile = document.getElementById("awIconFile");
+const awIconPick = document.getElementById("awIconPick");
+const awAddBtn = document.getElementById("awAddBtn");
+const awClearBtn = document.getElementById("awClearBtn");
+const awList = document.getElementById("awList");
+
+let awSelectedIcon = null; // selected from grid
+let aeSelectedIcon = null; // expense icon selected for next expense
+
+/* render icon grid */
+function renderIconGrid(containerId, onSelectCb){
+  const wrap = document.getElementById(containerId);
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  ICONS.forEach(src => {
+    const btn = document.createElement("div"); btn.className = "icon-btn";
+    const img = document.createElement("img"); img.src = src; img.alt = "";
+    btn.appendChild(img);
+    btn.addEventListener("click", ()=>{
+      wrap.querySelectorAll(".icon-btn").forEach(x=>x.classList.remove("selected"));
+      btn.classList.add("selected");
+      if(typeof onSelectCb === "function") onSelectCb(src);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+/* file reader */
+function readFileAsDataURL(file, cb){
+  const reader = new FileReader();
+  reader.onload = ()=> cb(reader.result);
+  reader.onerror = ()=> cb(null);
+  reader.readAsDataURL(file);
+}
+
+/* upsert source */
+function upsertSource(name, balance, dateAdded, iconImage){
+  const low = name.trim().toLowerCase();
+  const existing = state.sources.find(s => s.name.trim().toLowerCase() === low);
+  if(existing){
+    existing.balance = Number(existing.balance) + Number(balance || 0);
+    if(dateAdded) existing.dateAdded = dateAdded;
+    if(iconImage) existing.iconImage = iconImage;
+    if(balance && Number(balance) !== 0){
+      state.transactions.unshift({ id: uid("tx"), type:"income", date: dateAdded || todayISO(), desc:`Top up ${existing.name}`, amount: Number(balance), sourceId: existing.id });
+    }
+    save(); return existing;
+  } else {
+    const id = uid("src");
+    const src = { id, name: name.trim(), balance: Number(balance||0), iconImage: iconImage || DEFAULT_ICON, dateAdded: dateAdded || todayISO() };
+    state.sources.unshift(src);
+    if(balance && Number(balance) !== 0){
+      state.transactions.unshift({ id: uid("tx"), type:"income", date: dateAdded || todayISO(), desc:`Initial ${src.name}`, amount: Number(balance), sourceId: id });
+    }
+    save(); return src;
+  }
+}
+
+/* handle add wallet */
+awAddBtn.addEventListener("click", ()=>{
+  const name = awName.value.trim();
+  const bal = Number(awBalance.value || 0);
+  const dateVal = awDate.value || todayISO();
+  if(!name) return alert("Please enter source name");
+  const file = awIconFile.files[0];
+  const pick = awIconPick.value;
+  function finalizeWithIcon(icon){
+    upsertSource(name, bal, dateVal, icon || DEFAULT_ICON);
+    save();
+    awName.value = ""; awBalance.value=""; awDate.value=""; awIconFile.value=""; awIconPick.value=""; awSelectedIcon = null;
+    document.getElementById("awIconPreview").querySelector("img").src = DEFAULT_ICON;
+    renderAwList(); renderHome(); renderAllPages(); hideAllHomeSubpanels();
+  }
+  if(file){
+    readFileAsDataURL(file, (data)=>{
+      finalizeWithIcon(data || awSelectedIcon || pick || DEFAULT_ICON);
+    });
+  } else {
+    finalizeWithIcon(awSelectedIcon || pick || DEFAULT_ICON);
+  }
+});
+awClearBtn.addEventListener("click", ()=> { awName.value=""; awBalance.value=""; awDate.value=""; awIconFile.value=""; awIconPick.value=""; awSelectedIcon = null; document.getElementById("awIconPreview").querySelector("img").src = DEFAULT_ICON; });
+
+/* render AW list */
+function renderAwList(){
+  awList.innerHTML = "";
+  if(state.sources.length === 0) { awList.innerHTML = "<div class='muted'>No sources yet.</div>"; return; }
+  state.sources.forEach(s=>{
+    const el = document.createElement("div"); el.className = "source-row";
+    el.innerHTML = `<div class="src-icon"><img src="${s.iconImage || DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${s.name}</div><div class="src-sub">Balance: ${rupiah(s.balance)} • Added ${fmtDate(s.dateAdded)}</div></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn" data-id="${s.id}" data-action="addmoney">Add Money</button>
+        <button class="btn secondary" data-id="${s.id}" data-action="detail">Detail</button>
+      </div>`;
+    // double-click to delete a single source
+    el.addEventListener("dblclick", (ev)=> { ev.stopPropagation(); if(!confirm("Delete this source? This will remove it and clear source association from transactions.")) return; deleteSource(s.id); });
+    awList.appendChild(el);
+  });
+  // wire action buttons
+  awList.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", (ev)=>{
+      const id = b.dataset.id; const act = b.dataset.action;
+      if(act === "addmoney"){
+        openSourceDetail(id, { openAddMoney: true });
+      } else if(act === "detail"){
+        openSourceDetail(id);
+      }
+    });
+  });
+}
+
+/* delete single source */
+function deleteSource(sourceId){
+  state.sources = state.sources.filter(s=> s.id !== sourceId);
+  state.transactions.forEach(tx=>{
+    if(tx.sourceId === sourceId) tx.sourceId = null;
+    if(tx.toSourceId === sourceId) tx.toSourceId = null;
+  });
+  save();
+  renderAllPages();
+  alert("Source deleted. Related transactions kept but source removed.");
+}
+
+/* -------------------------
+   Source Detail
+   ------------------------- */
+let currentSourceId = null;
+const sdTitle = document.getElementById("sdTitle");
+const sdSubtitle = document.getElementById("sdSubtitle");
+const sdBalance = document.getElementById("sdBalance");
+const sdAddDate = document.getElementById("sdAddDate");
+const sdAddAmount = document.getElementById("sdAddAmount");
+const sdAddBtn = document.getElementById("sdAddBtn");
+const sdTransferTo = document.getElementById("sdTransferTo");
+const sdTransferAmount = document.getElementById("sdTransferAmount");
+const sdTransferBtn = document.getElementById("sdTransferBtn");
+const sdTxTbody = document.getElementById("sdTxTbody");
+const sdTxSearch = document.getElementById("sdTxSearch");
+
+function openSourceDetail(id, opts={}){
+  const s = state.sources.find(x=>x.id===id);
+  if(!s) return alert("Source not found");
+  currentSourceId = id;
+  sdTitle.textContent = s.name;
+  sdSubtitle.textContent = `Added ${fmtDate(s.dateAdded)}`;
+  sdBalance.textContent = rupiah(s.balance);
+  sdTransferTo.innerHTML = "";
+  state.sources.forEach(x => {
+    if(x.id === id) return;
+    const opt = document.createElement("option"); opt.value = x.id; opt.textContent = `${x.name} — ${rupiah(x.balance)}`;
+    sdTransferTo.appendChild(opt);
+  });
+  renderSourceTransactions(id, sdTxTbody, sdTxSearch.value);
+  showSubpanel("subSourceDetail");
+  if(opts.openAddMoney){
+    sdAddDate.value = todayISO();
+  } else {
+    sdAddDate.value = "";
+  }
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+sdAddBtn.addEventListener("click", ()=>{
+  const date = sdAddDate.value || todayISO();
+  const amount = Number(sdAddAmount.value || 0);
+  if(!amount) return alert("Enter amount to add");
+  const s = state.sources.find(x=>x.id===currentSourceId);
+  if(!s) return alert("Source not found");
+  s.balance = Number(s.balance) + Number(amount);
+  state.transactions.unshift({ id: uid("tx"), type:"income", date, desc:`Add money to ${s.name}`, amount: amount, sourceId: s.id });
+  save(); sdAddAmount.value=""; sdAddDate.value=""; renderHome(); renderAwList(); renderAllPages(); openSourceDetail(s.id);
+});
+
+sdTransferBtn.addEventListener("click", ()=>{
+  const toId = sdTransferTo.value;
+  const amt = Number(sdTransferAmount.value || 0);
+  if(!toId) return alert("Choose destination");
+  if(!amt || amt <= 0) return alert("Enter a positive amount");
+  const from = state.sources.find(x=>x.id===currentSourceId);
+  const to = state.sources.find(x=>x.id===toId);
+  if(!from || !to) return alert("Invalid sources");
+  from.balance = Number(from.balance) - Number(amt);
+  to.balance = Number(to.balance) + Number(amt);
+  const date = todayISO();
+  state.transactions.unshift({ id: uid("tx"), type:"transfer", date, desc:`Transfer ${rupiah(amt)} from ${from.name} to ${to.name}`, amount: amt, sourceId: from.id, toSourceId: to.id });
+  save(); sdTransferAmount.value=""; renderHome(); renderAwList(); renderAllPages(); openSourceDetail(from.id);
+});
+
+/* render source transactions */
+function renderSourceTransactions(sourceId, tbodyEl, q=""){
+  tbodyEl.innerHTML = "";
+  const list = state.transactions.filter(t => t.sourceId === sourceId || t.toSourceId === sourceId)
+    .filter(t => !q || (t.desc && t.desc.toLowerCase().includes(q.toLowerCase())));
+  list.forEach(t=>{
+    const tr = document.createElement("tr");
+    const amt = (t.type === "expense" && t.sourceId === sourceId) ? -t.amount : (t.type === "transfer" && t.toSourceId === sourceId ? t.amount : (t.type === "transfer" && t.sourceId === sourceId ? -t.amount : (t.type==="income" && t.sourceId===sourceId ? t.amount : t.amount)));
+    tr.innerHTML = `<td>${t.date}</td><td>${t.type}</td><td>${t.desc}</td><td class="amount">${rupiah(amt)}</td>`;
+    // dblclick -> delete transaction and reverse its effects on balances where applicable
+    tr.addEventListener("dblclick", ()=> {
+      if(!confirm("Delete this transaction? This will attempt to reverse its effect on related balances.")) return;
+      const idx = state.transactions.findIndex(x=>x.id===t.id);
+      if(idx < 0) return;
+      // Reverse effects
+      if(t.type === "expense"){
+        const s = state.sources.find(x=>x.id===t.sourceId);
+        if(s) s.balance = Number(s.balance) + Number(t.amount);
+      } else if(t.type === "income"){
+        const s = state.sources.find(x=>x.id===t.sourceId);
+        if(s) s.balance = Number(s.balance) - Number(t.amount);
+      } else if(t.type === "transfer"){
+        const from = state.sources.find(x=>x.id===t.sourceId);
+        const to = state.sources.find(x=>x.id===t.toSourceId);
+        if(from) from.balance = Number(from.balance) + Number(t.amount);
+        if(to) to.balance = Number(to.balance) - Number(t.amount);
+      } else if(t.type === "loan"){
+        // if loan unpaid, restore balance
+        if(!t.paid){
+          const s = state.sources.find(x=>x.id===t.sourceId);
+          if(s) s.balance = Number(s.balance) + Number(t.amount);
+        }
+      }
+      // remove transaction
+      state.transactions.splice(idx,1);
+      save();
+      // refresh UI
+      renderSourceTransactions(sourceId, tbodyEl, sdTxSearch.value);
+      renderAllPages();
+    });
+    tbodyEl.appendChild(tr);
+  });
+}
+sdTxSearch.addEventListener("input", ()=> renderSourceTransactions(currentSourceId, sdTxTbody, sdTxSearch.value));
+
+/* -------------------------
+   Populate select lists for source
+   ------------------------- */
+const aeSource = document.getElementById("aeSource");
+const rSource = document.getElementById("rSource");
+function populateSourceSelects(){
+  aeSource.innerHTML = "<option value=''>-- choose source --</option>";
+  rSource.innerHTML = "<option value=''>-- choose source --</option>";
+  state.sources.forEach(s=>{
+    const opt = document.createElement("option"); opt.value = s.id; opt.textContent = `${s.name} — ${rupiah(s.balance)}`;
+    aeSource.appendChild(opt);
+    const opt2 = opt.cloneNode(true); rSource.appendChild(opt2);
+  });
+  updateAeSourcePreview();
+  updateRSourcePreview();
+}
+
+function updateAeSourcePreview(){
+  const preview = document.getElementById("aeSourcePreview");
+  const sel = aeSource.value;
+  const s = state.sources.find(x=>x.id===sel);
+  preview.querySelector("img").src = (s && s.iconImage) ? s.iconImage : DEFAULT_ICON;
+}
+function updateRSourcePreview(){
+  const preview = document.getElementById("rSourcePreview");
+  const sel = rSource.value;
+  const s = state.sources.find(x=>x.id===sel);
+  preview.querySelector("img").src = (s && s.iconImage) ? s.iconImage : DEFAULT_ICON;
+}
+aeSource.addEventListener("change", ()=> updateAeSourcePreview());
+rSource.addEventListener("change", ()=> updateRSourcePreview());
+
+/* -------------------------
+   Add Expense logic (with per-expense icon)
+   ------------------------- */
+const aeDate = document.getElementById("aeDate");
+const aeDesc = document.getElementById("aeDesc");
+const aeAmount = document.getElementById("aeAmount");
+const aeAddBtn = document.getElementById("aeAddBtn");
+const aeWarn = document.getElementById("aeWarn");
+const aeQuickListEl = document.getElementById("aeQuickList");
+const aeTxTbody = document.getElementById("aeTxTbody");
+
+/* add expense: support per-expense icon (aeSelectedIcon) */
+aeAddBtn.addEventListener("click", ()=>{
+  const date = aeDate.value || todayISO();
+  const desc = aeDesc.value.trim() || "Expense";
+  const amount = Number(aeAmount.value || 0);
+  const srcId = aeSource.value;
+  if(!srcId) return alert("Choose source for expense");
+  if(!amount || amount <= 0) return alert("Enter a positive amount");
+  const s = state.sources.find(x=>x.id===srcId);
+  if(!s) return alert("Source not found");
+  s.balance = Number(s.balance) - Number(amount);
+  const tx = { id: uid("tx"), type:"expense", date, desc, amount, sourceId: srcId };
+  if(aeSelectedIcon) tx.iconImage = aeSelectedIcon;
+  state.transactions.unshift(tx);
+  if(Number(s.balance) < 0) alert("SALDO LO KURANG BJIR");
+  save();
+  // clear form
+  aeDate.value=""; aeDesc.value=""; aeAmount.value=""; aeSelectedIcon = null; document.getElementById("aeIconPreview").querySelector("img").src = DEFAULT_ICON;
+  // refresh
+  renderAeQuickList(); renderAeTx(); renderHome(); renderAllPages();
+});
+
+/* render expense quick list grouped by description (category)
+   - show icon: last selected icon for that category (from latest tx.iconImage or default)
+   - clicking an item opens a small prompt to add a new expense for that category (date + amount)
+*/
+function renderAeQuickList(){
+  aeQuickListEl.innerHTML = "";
+  // group by description
+  const groups = {}; // { desc: total }
+  const lastIcon = {}; // { desc: iconImage }
+  const lastDate = {};
+  state.transactions.filter(t=>t.type==="expense").forEach(tx=>{
+    const key = tx.desc.trim() || "Other";
+    groups[key] = (groups[key]||0) + Number(tx.amount);
+    // store latest icon (by transaction order: state.transactions is newest first)
+    if(!lastIcon[key] && tx.iconImage) lastIcon[key] = tx.iconImage;
+    if(!lastDate[key]) lastDate[key] = tx.date;
+  });
+
+  if(Object.keys(groups).length === 0){ aeQuickListEl.innerHTML = "<div class='muted'>No expense categories yet</div>"; return; }
+
+  Object.keys(groups).forEach(k=>{
+    const icon = lastIcon[k] || ICONS[0] || DEFAULT_ICON;
+    const total = groups[k];
+    const div = document.createElement("div"); div.className = "source-row";
+    div.innerHTML = `<div class="src-icon" style="width:48px;height:48px"><img src="${icon}"></div>
+      <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(total)} total</div></div>`;
+    // click behavior: open small prompt (date + amount) to add new expense under this category
+    div.addEventListener("click", ()=>{ showAeQuickInline(k, lastIcon[k]); });
+    aeQuickListEl.appendChild(div);
+  });
+}
+
+// --- Quick inline add handlers for Expense Quick List (show form instead of prompt) ---
+function showAeQuickInline(desc, lastIcon){
+  document.getElementById('aqDesc').textContent = desc;
+  document.getElementById('aqDate').value = todayISO();
+  document.getElementById('aqAmount').value = '';
+  // populate sources
+  const sel = document.getElementById('aqSource'); sel.innerHTML = '';
+  state.sources.forEach(s=>{ const opt = document.createElement('option'); opt.value = s.id; opt.textContent = s.name + ' — ' + rupiah(s.balance); sel.appendChild(opt); });
+  if(state.sources.length === 0){ alert('No sources available. Add a wallet first.'); return; }
+  document.getElementById('aeQuickInline').style.display = 'block';
+  // attach click
+  document.getElementById('aqAddBtn').onclick = function(){
+    const amt = Number(document.getElementById('aqAmount').value || 0);
+    if(!amt || amt<=0){ alert('Enter a positive amount'); return; }
+    const date = document.getElementById('aqDate').value || todayISO();
+    const srcId = document.getElementById('aqSource').value;
+    const tx = { id: uid('tx'), type:'expense', date, desc: desc, amount: amt, sourceId: srcId };
+    // attach lastIcon if present
+    if(lastIcon) tx.iconImage = lastIcon;
+    const s = state.sources.find(x=>x.id===srcId);
+    if(!s) { alert('Invalid source'); return; }
+    s.balance = Number(s.balance) - Number(amt);
+    if(Number(s.balance) < 0) alert('SALDO LO KURANG BJIR');
+    state.transactions.unshift(tx); save();
+    document.getElementById('aeQuickInline').style.display = 'none';
+    renderAeQuickList(); renderAeTx(); renderHome(); renderAllPages();
+  };
+  document.getElementById('aqCancelBtn').onclick = function(){ document.getElementById('aeQuickInline').style.display = 'none'; };
+}
+
+/* render expense table */
+function renderAeTx(){
+  aeTxTbody.innerHTML = "";
+  const list = state.transactions.filter(t=>t.type==="expense");
+  list.forEach(tx=>{
+    const src = state.sources.find(s=>s.id===tx.sourceId) || {name:"-"};
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc}</td><td>${src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+    // dblclick deletes expense and restores balance (if source exists)
+    tr.addEventListener("dblclick", ()=> {
+      if(!confirm("Delete this expense? Balance will be restored.")) return;
+      const idx = state.transactions.findIndex(x=>x.id===tx.id);
+      if(idx>=0){
+        const s = state.sources.find(u=>u.id===tx.sourceId);
+        if(s) s.balance = Number(s.balance) + Number(tx.amount);
+        state.transactions.splice(idx,1);
+        save(); renderAeTx(); renderAeQuickList(); renderHome(); renderAllPages();
+      }
+    });
+    aeTxTbody.appendChild(tr);
+  });
+}
+
+/* -------------------------
+   Reimburse logic (loan tracking)
+   ------------------------- */
+const rDate = document.getElementById("rDate");
+const rDesc = document.getElementById("rDesc");
+const rAmount = document.getElementById("rAmount");
+const rAddBtn = document.getElementById("rAddBtn");
+const rTbody = document.getElementById("rTbody");
+
+rAddBtn.addEventListener("click", ()=>{
+  const date = rDate.value || todayISO();
+  const desc = rDesc.value.trim() || "Loan";
+  const amount = Number(rAmount.value || 0);
+  const srcId = rSource.value;
+  if(!srcId) return alert("Choose source");
+  if(!amount || amount <= 0) return alert("Enter a positive amount");
+  const s = state.sources.find(x=>x.id===srcId);
+  if(!s) return alert("Source not found");
+  s.balance = Number(s.balance) - Number(amount);
+  const loan = { id: uid("loan"), type:"loan", date, desc, amount, sourceId: srcId, paid:false };
+  state.transactions.unshift(loan);
+  save(); rDate.value=""; rDesc.value=""; rAmount.value="";
+  renderReimbursList(); renderHome(); renderAllPages();
+});
+
+function renderReimbursList(){
+  rTbody.innerHTML = "";
+  const loans = state.transactions.filter(t => t.type === "loan");
+  if(loans.length === 0){ rTbody.innerHTML = "<tr><td colspan='5' class='muted'>No loans recorded</td></tr>"; return; }
+  loans.forEach(l=>{
+    const src = state.sources.find(s=>s.id===l.sourceId) || {name:"-"};
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${l.date}</td><td>${l.desc}</td><td>${src.name}</td><td class="amount">${rupiah(l.amount)}</td><td style="text-align:right"><button class="btn" data-id="${l.id}">${l.paid ? "Paid" : "Reimburse"}</button></td>`;
+    // double-click on row deletes loan record (history delete)
+    tr.addEventListener("dblclick", ()=>{
+      if(!confirm("Delete this loan record? This will restore balance if unpaid.")) return;
+      const idx = state.transactions.findIndex(x=>x.id===l.id);
+      if(idx>=0){
+        // if loan unpaid, restore source balance
+        if(!l.paid){
+          const s = state.sources.find(x=>x.id===l.sourceId);
+          if(s) s.balance = Number(s.balance) + Number(l.amount);
+        }
+        state.transactions.splice(idx,1);
+        save(); renderReimbursList(); renderHome(); renderAllPages();
+      }
+    });
+    rTbody.appendChild(tr);
+  });
+  // wire reimburse buttons
+  rTbody.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const id = b.dataset.id;
+      const loan = state.transactions.find(t=>t.id===id);
+      if(!loan) return alert("Loan not found");
+      if(loan.paid) return alert("Already paid");
+      const s = state.sources.find(x=>x.id===loan.sourceId);
+      if(!s){
+        return alert("Source for this loan was deleted. Cannot reimburse back to source.");
+      }
+      if(!confirm("Mark as reimbursed and return money to source?")) return;
+      s.balance = Number(s.balance) + Number(loan.amount);
+      loan.paid = true;
+      state.transactions.unshift({ id: uid("tx"), type:"income", date: todayISO(), desc:`Reimbursed: ${loan.desc}`, amount: loan.amount, sourceId: loan.sourceId });
+      save(); renderReimbursList(); renderHome(); renderAllPages();
+    });
+  });
+}
+
+/* -------------------------
+   Expenses page render (charts and table)
+   ------------------------- */
+const expSearch = document.getElementById("expSearch");
+const expFrom = document.getElementById("expFrom") || { value: "", addEventListener: ()=>{} };
+const expTo = document.getElementById("expTo") || { value: "", addEventListener: ()=>{} };
+const expApply = document.getElementById("expApply");
+const expReset = document.getElementById("expReset");
+
+expApply.addEventListener("click", ()=> renderExpensesPage());
+expReset.addEventListener("click", ()=> { expSearch.value=""; expFrom.value=""; expTo.value=""; renderExpensesPage(filtered); });
+
+
+// -------------------------
+// Expenses page render (charts and table)
+// Accepts optional filteredList (array) coming from global filter modal
+// -------------------------
+function renderExpensesPage(filteredList){
+  // determine list to render: filteredList (from global modal) or local controls
+  let list;
+  if (Array.isArray(filteredList)) {
+  list = filteredList; // JANGAN difilter ulang
+} else {
+  const q = (expSearch && expSearch.value) ? expSearch.value.trim().toLowerCase() : "";
+  const from = (expFrom && expFrom.value) ? new Date(expFrom.value) : null;
+  const to = (expTo && expTo.value) ? new Date(expTo.value) : null;
+  list = state.transactions.filter(t => t.type === "expense")
+    .filter(t => !q || (t.desc && t.desc.toLowerCase().includes(q)))
+    .filter(t => (!from || new Date(t.date) >= from) && (!to || new Date(t.date) <= to));
+}
+
+  // table
+  const tbody = document.getElementById("expAllTbody");
+  if(tbody) tbody.innerHTML = "";
+  (list || []).forEach(tx => {
+    const src = state.sources.find(s => s.id === tx.sourceId) || { name: "-" };
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc || ""}</td><td>${src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Build groups (category totals)
+  const groups = {};
+  const lastIcon = {};
+  (list || []).forEach(tx => {
+    const key = (tx.desc || "Other").trim();
+    groups[key] = (groups[key] || 0) + Number(tx.amount);
+    if (!lastIcon[key] && tx.iconImage) lastIcon[key] = tx.iconImage;
+  });
+  const labels = Object.keys(groups);
+  const data = labels.map(l => groups[l]);
+  renderPieChartWithLegend("expPieChart", labels, data, document.getElementById("expLegend"), (chart) => { expPie = chart; });
+
+  // line per month (respect filter if present)
+  renderExpenseLine(list);
+  // side: show expense category totals (respects filter)
+  renderExpSourceBalances(list);
+}
+
+
+/* improved category inference kept but categories are free-text (desc) */
+function inferCategory(desc){
+  if(!desc) return "Other";
+  const low = desc.toLowerCase();
+  if(low.includes("makan") || low.includes("food") || low.includes("lunch") || low.includes("snack")) return "Food";
+  if(low.includes("transport") || low.includes("fuel") || low.includes("ojek") || low.includes("bbm")) return "Transport";
+  if(low.includes("rent") || low.includes("sewa")) return "Rent";
+  if(low.includes("gift") || low.includes("hadiah") || low.includes("present")) return "Gift";
+  return "Other";
+}
+
+/* distinct, vivid colors */
+function generateColors(n){
+  const palette = ["#FF3D7F","#FF8A5B","#FFCA3A","#7AD0F7","#7FFFD4","#C77DFF","#FF6FD1","#FFC75F","#5AE1FF","#9AF78A","#FF9FB0","#D65DB1"];
+  const out = [];
+  for(let i=0;i<n;i++) out.push(palette[i % palette.length]);
+  return out;
+}
+
+/* Render donut chart and place custom legend into given legendContainer (right side).
+   This function ensures destruction of existing chart instance before creating new one.
+*/
+function renderPieChartWithLegend(canvasId, labels, data, legendContainer, saveRef){
+  const ctx = document.getElementById(canvasId);
+  if(!labels || labels.length === 0 || data.reduce((a,b)=>a+b,0) === 0){
+    // destroy existing
+    if(saveRef && typeof saveRef === "function"){
+      // try destroy stored chart handle if exists (we stored externally)
+    }
+    if(legendContainer) legendContainer.innerHTML = "<div class='muted'>No data</div>";
+    if(canvasId === "expPieChart" && expPie){ try{ expPie.destroy(); }catch(e){} expPie=null;}
+    if(canvasId === "incPieChart" && incPie){ try{ incPie.destroy(); }catch(e){} incPie=null;}
+    return;
+  }
+  const colors = generateColors(labels.length);
+  // destroy previous if present
+  if(canvasId === "expPieChart" && expPie){ try{ expPie.destroy(); }catch(e){} expPie=null; }
+  if(canvasId === "incPieChart" && incPie){ try{ incPie.destroy(); }catch(e){} incPie=null; }
+  const chart = new Chart(ctx, {
+    type: "doughnut",
+    data: { labels, datasets:[{ data, backgroundColor: colors }] },
+    options:{
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: function(ctx){
+              const val = ctx.parsed;
+              const total = ctx.dataset.data.reduce((a,b)=>a+Number(b),0) || 1;
+              const pct = Math.round((val/total)*100);
+              return `${ctx.label}: ${rupiah(val)} (${pct}%)`;
+            }
+          }
+        }
+      },
+      maintainAspectRatio:false
+    }
+  });
+  if(saveRef === expPie) expPie = chart;
+  if(canvasId==="expPieChart") expPie = chart;
+  if(canvasId==="incPieChart") incPie = chart;
+  // render right-side legend
+  if(legendContainer){
+    legendContainer.innerHTML = "";
+    const total = data.reduce((a,b)=>a + Number(b), 0) || 1;
+    labels.forEach((lab,i)=>{
+      const pct = Math.round((Number(data[i]) / total) * 100);
+      const item = document.createElement('div'); item.className = 'legend-item';
+      const left = document.createElement('div'); left.className = 'legend-left';
+      left.innerHTML = `<span class="legend-box" style="background:${colors[i]}"></span> <span>${lab}</span>`;
+      const right = document.createElement('div'); right.innerHTML = `<span class="muted">${pct}%</span>`;
+      item.appendChild(left); item.appendChild(right);
+      legendContainer.appendChild(item);
+    });
+  }
+}
+
+/* line chart for expenses */
+
+function renderExpenseLine(filteredList) {
+  const txs = (Array.isArray(filteredList)
+    ? filteredList
+    : state.transactions.filter(t => t.type === "expense"));
+
+  // grup per bulan
+  const groups = {};
+  txs.forEach(t => {
+    const month = new Date(t.date).toLocaleString('default', { month: 'short', year: 'numeric' });
+    groups[month] = (groups[month] || 0) + Number(t.amount);
+  });
+
+  const labels = Object.keys(groups);
+  const data = labels.map(l => groups[l]);
+  renderLineChart("expLineChart", labels, data, (chart) => { expLine = chart; });
+}
+
+/* render source balances in expenses page */
+
+function renderExpSourceBalances(filteredList) {
+  const txs = (Array.isArray(filteredList)
+    ? filteredList
+    : state.transactions.filter(t => t.type === "expense"));
+
+  const groups = {};
+  txs.forEach(tx => {
+    const src = state.sources.find(s => s.id === tx.sourceId);
+    if (!src) return;
+    groups[src.name] = (groups[src.name] || 0) + Number(tx.amount);
+  });
+
+  const container = document.getElementById("expSourceList");
+  if (container) container.innerHTML = "";
+
+  Object.keys(groups).forEach(name => {
+    const div = document.createElement("div");
+    div.className = "source-card";
+    div.innerHTML = `
+      <div class="src-name">${name}</div>
+      <div class="src-total">${rupiah(groups[name])}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* -------------------------
+   Income page render
+   ------------------------- */
+const incSearch = document.getElementById("incSearch");
+const incFrom = document.getElementById("incFrom");
+const incTo = document.getElementById("incTo");
+const incApply = document.getElementById("incApply");
+const incReset = document.getElementById("incReset");
+
+incApply.addEventListener("click", ()=> renderIncomePage());
+incReset.addEventListener("click", ()=> { incSearch.value=""; incFrom.value=""; incTo.value=""; renderIncomePage(filtered); });
+
+
+// -------------------------
+// Income page render
+// Accepts optional filteredList (array) coming from global filter modal
+// -------------------------
+function renderIncomePage(filteredList) {
+  try {
+    let list;
+    if (Array.isArray(filteredList)) {
+  list = filteredList; // JANGAN difilter ulang
+} else {
+  const q = (incSearch && incSearch.value) ? incSearch.value.trim().toLowerCase() : "";
+  list = state.transactions
+    .filter(t => t.type === "income")
+    .filter(t => 
+      !q ||
+      (t.desc && t.desc.toLowerCase().includes(q)) ||
+      (state.sources.find(s => s.id === t.sourceId) &&
+       state.sources.find(s => s.id === t.sourceId).name.toLowerCase().includes(q))
+    );
+  const from = (incFrom && incFrom.value) ? new Date(incFrom.value) : null;
+  const to = (incTo && incTo.value) ? new Date(incTo.value) : null;
+  if(from || to){
+    list = list.filter(t => (!from || new Date(t.date) >= from) && (!to || new Date(t.date) <= to));
+  }
+}
+
+    // --- render table ---
+    const tbody = document.getElementById("incAllTbody");
+    if(tbody) tbody.innerHTML = "";
+    (list || []).forEach(tx => {
+      const src = state.sources.find(s => s.id === tx.sourceId) || { name: "-" };
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${tx.date}</td>
+        <td>${src.name}</td>
+        <td class="amount">${rupiah(tx.amount)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+   // --- pie by wallet (saldo terbaru) ---
+const grouped = {};
+state.sources.forEach(src => {
+  grouped[src.name] = Number(src.balance || 0);
+});
+const labels = Object.keys(grouped);
+const data = labels.map(l => grouped[l]);
+console.log("Wallet donut data:", grouped);
+renderPieChartWithLegend(
+  "incPieChart",
+  labels,
+  data,
+  document.getElementById("incLegend"),
+  (c) => { incPie = c; }
+);
+
+    // --- line chart (respect filtered list if present) ---
+    renderIncomeLine(list);
+
+    // --- source totals ---
+    renderIncSourceTotals(list);
+
+  } catch (e) {
+    console.error("Error rendering income page:", e);
+  }
+}
+
+
+
+function renderIncomeLine(filteredList) {
+  const txs = Array.isArray(filteredList) ? filteredList.filter(t=>t.type==="income") : state.transactions.filter(t => t.type === "income");
+
+  const groups = {};
+  txs.forEach(t => {
+    const dt = new Date(t.date);
+    if (isNaN(dt)) return;
+    const key = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0');
+    groups[key] = (groups[key] || 0) + Number(t.amount);
+  });
+
+  const labels = Object.keys(groups).sort();
+  const data = labels.map(l => groups[l]);
+  renderLineChart("incLineChart", labels, data, (chart) => { incLine = chart; });
+}
+
+
+
+function renderIncSourceTotals(filteredList) {
+  const txs = Array.isArray(filteredList) ? filteredList.filter(t=>t.type==="income") : state.transactions.filter(t => t.type === "income");
+
+  const groups = {};
+  txs.forEach(tx => {
+    const src = state.sources.find(s => s.id === tx.sourceId);
+    if (!src) return;
+    groups[src.name] = (groups[src.name] || 0) + Number(tx.amount);
+  });
+
+  const container = document.getElementById("incSourceList") || document.getElementById("incSourceBalances");
+  if (container) container.innerHTML = "";
+
+  Object.keys(groups).forEach(name => {
+    const div = document.createElement("div");
+    div.className = "source-card";
+    div.innerHTML = `
+      <div class="src-name">${name}</div>
+      <div class="src-total">${rupiah(groups[name])}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+
+/* -------------------------
+   Helpers: renderAllPages
+   ------------------------- */
+function renderAllPages(){
+  renderHome();
+  renderExpensesPage(filtered);
+  renderIncomePage(filtered);
+  renderAwList();
+  populateSourceSelects();
+  renderAeQuickList();
+  renderAeTx();
+  renderReimbursList();
+}
+
+/* initial render */
+renderAllPages();
+
+/* wire navigation quick actions */
+document.getElementById("navAddExpense").addEventListener("click", ()=> { document.querySelector("[data-page='expenses']").click(); showSubpanel("subAddExpense"); populateSourceSelects(); });
+document.getElementById("navAddWallet").addEventListener("click", ()=> { document.querySelector("[data-page='expenses']").click(); showSubpanel("subAddWallet"); renderAwList(); });
+
+/* import sample */
+document.getElementById("importSample").addEventListener("click", ()=>{
+  if(!confirm("Import sample data? This will overwrite current data.")) return;
+  state = {
+    payrollDay: 15,
+    sources: [
+      { id: uid("src"), name: "Salary", balance: 2250000, iconImage: "assets/ICON_8.png", dateAdded: todayISO() },
+      { id: uid("src"), name: "Education Fund", balance: 1450000, iconImage: "assets/ICON_9.png", dateAdded: todayISO() },
+      { id: uid("src"), name: "Emergency", balance: 400000, iconImage: "assets/ICON_10.png", dateAdded: todayISO() }
+    ],
+    transactions: [
+      { id: uid("tx"), type:"income", date: todayISO(), desc:"Initial salary", amount:2250000, sourceId: null },
+      { id: uid("tx2"), type:"expense", date: todayISO(), desc:"Lunch", amount:15000, sourceId: null }
+    ]
+  };
+  if(state.sources[0]) { state.transactions[0].sourceId = state.sources[0].id; state.transactions[1].sourceId = state.sources[0].id; }
+  save(); renderAllPages();
+});
+
+/* reset */
+document.getElementById("resetApp").addEventListener("click", ()=>{
+  if(!confirm("Reset app data? This will clear local storage.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { sources:[], transactions:[], payrollDay:1 };
+  renderAllPages();
+});
+
+/* persist */
+window.addEventListener("beforeunload", ()=> save());
+</script>
+
+<style>
+/* Final UI tweaks injected */
+.actions #importSample, .actions #resetApp { display:none !important; }
+header .brand { flex-direction: column; align-items:center; text-align:center; }
+header .brand img { margin:0 auto; }
+header .brand .title { font-family: 'Chiller', 'Comic Sans MS', cursive; font-size:20px; text-align:center; }
+header .brand .sub { display:none !important; }
+nav#mainNav { justify-content:center; }
+nav#mainNav .nav-btn img { width:72px !important; height:72px !important; }
+.menu-item > div, .menu-item .muted { display:none !important; }
+#page-home .card .muted { display:none !important; }
+#page-home .card .big, #sdBalance { display:block; margin:10px auto; padding:12px 18px; border-radius:12px; max-width:260px; text-align:center; font-weight:900; font-size: clamp(20px,5vw,34px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.menu-item img{ width:88px !important; height:88px !important;}
+.filter-row { display:flex; gap:8px; align-items:center;}
+.filter-icon-btn{ width:44px;height:44px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #ffdfe9;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:flex-end;z-index:200;}
+.modal{background:white;width:100%;border-radius:16px 16px 0 0;padding:16px;box-shadow:var(--shadow);max-height:80vh;overflow:auto;}
+.modal .date-range{display:flex;gap:8px;margin-top:8px;}
+#subSourceDetail .centered-top{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+#subSourceDetail .action-icons{display:flex;gap:20px;margin-top:10px;justify-content:center;}
+.small-action{width:64px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--soft);cursor:pointer;box-shadow:0 6px 12px rgba(0,0,0,0.04);}
+#sdAddPanel,#sdTransferPanel{display:none;margin-top:12px;}
+.transactions table td,.transactions table th{font-size:clamp(12px,2.6vw,14px);padding:9px 8px;}
+.short-date{font-variant-numeric:tabular-nums;}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // Hide import/reset by CSS already; ensure mascot/title centered:
+  const brand = document.querySelector('header .brand');
+  if(brand){
+    brand.style.flexDirection='column';
+    brand.style.alignItems='center';
+    const sub = brand.querySelector('.sub');
+    if(sub) sub.style.display='none';
+    const title = brand.querySelector('.title');
+    if(title) { title.style.fontFamily="'Chiller', 'Comic Sans MS', cursive"; title.style.textAlign='center'; }
+  }
+
+  // Insert filter buttons next to expSearch/incSearch if present
+  function ensureFilterButtons(searchId, ctx){
+    const input = document.getElementById(searchId);
+    if(!input) return;
+    // avoid duplicate
+    if(input.nextElementSibling && input.nextElementSibling.classList && input.nextElementSibling.classList.contains('filter-icon-btn')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className='filter-row';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    const b1 = document.createElement('div');
+    b1.className='filter-icon-btn';
+    const img1 = document.createElement('img'); img1.src='assets/filter.png'; img1.style.width='22px'; img1.style.height='22px'; img1.alt='filter';
+    b1.appendChild(img1);
+    wrapper.appendChild(b1);
+    const b2 = document.createElement('div');
+    b2.className='filter-icon-btn';
+    const img2 = document.createElement('img'); img2.src='assets/reset.png'; img2.style.width='22px'; img2.style.height='22px'; img2.alt='reset';
+    b2.appendChild(img2);
+    wrapper.appendChild(b2);
+
+    b1.addEventListener('click', ()=> openFilterModal(ctx));
+    b2.addEventListener('click', ()=>{
+      // clear inputs
+      const from = document.getElementById(searchId.replace('Search','From')) || document.getElementById('expFrom');
+      const to = document.getElementById(searchId.replace('Search','To')) || document.getElementById('expTo');
+      input.value=''; if(from) from.value=''; if(to) to.value='';
+      if(ctx==='expenses' && window.renderExpensesPage) renderExpensesPage(filtered);
+      if(ctx==='income' && window.renderIncomePage) renderIncomePage(filtered);
+    });
+  }
+
+  ensureFilterButtons('expSearch','expenses');
+  ensureFilterButtons('incSearch','income');
+
+  // Modal creation
+  if(!document.getElementById('globalFilterModal')){
+    const div = document.createElement('div');
+    div.className='modal-backdrop';
+    div.id='globalFilterModal';
+    div.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:900">Filter Transaksi</div>
+        <div style="cursor:pointer;color:var(--accent);" id="modalClose">Tutup</div>
+      </div>
+      <div style="margin-top:8px;">
+        <div><label><input type="radio" name="filter_range" value="7" checked> 7 hari terakhir</label></div>
+        <div><label><input type="radio" name="filter_range" value="month"> Bulan Ini</label></div>
+        <div><label><input type="radio" name="filter_range" value="range"> Pilih tanggal</label></div>
+      </div>
+      <div class="date-range" id="modalDateRange" style="display:none;">
+        <input type="date" id="modalFrom">
+        <input type="date" id="modalTo">
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn secondary" id="modalReset">Reset</button>
+        <button class="btn" id="modalApply">Pasang</button>
+      </div>
+    </div>`;
+    document.body.appendChild(div);
+
+    // events
+    document.getElementById('modalClose').addEventListener('click', ()=> div.style.display='none');
+    document.getElementById('modalReset').addEventListener('click', ()=>{
+      document.querySelectorAll('input[name="filter_range"]').forEach(i=>i.checked=false);
+      document.getElementById('modalFrom').value=''; document.getElementById('modalTo').value='';
+    });
+    document.querySelectorAll('input[name="filter_range"]').forEach(r=>{
+      r.addEventListener('change', ()=>{ document.getElementById('modalDateRange').style.display = (r.value==='range') ? 'flex' : 'none'; });
+    });
+    document.getElementById('modalApply').addEventListener('click', ()=>{
+      const ctx = div.dataset.context;
+      const sel = document.querySelector('input[name="filter_range"]:checked')?.value;
+      if(sel === 'range'){
+        const from = document.getElementById('modalFrom').value, to = document.getElementById('modalTo').value;
+        if(ctx==='expenses'){ document.getElementById('expFrom').value=from; document.getElementById('expTo').value=to; if(window.renderExpensesPage) renderExpensesPage(filtered); }
+        if(ctx==='income'){ document.getElementById('incFrom').value=from; document.getElementById('incTo').value=to; if(window.renderIncomePage) renderIncomePage(filtered); }
+      } else if(sel==='month'){
+        const d=new Date(); const f=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10); const t=new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10);
+        if(ctx==='expenses'){ document.getElementById('expFrom').value=f; document.getElementById('expTo').value=t; if(window.renderExpensesPage) renderExpensesPage(filtered); }
+        if(ctx==='income'){ document.getElementById('incFrom').value=f; document.getElementById('incTo').value=t; if(window.renderIncomePage) renderIncomePage(filtered); }
+      } else if(sel==='7'){
+        const to=new Date(); const from=new Date(); from.setDate(to.getDate()-7);
+        const f=from.toISOString().slice(0,10), t=to.toISOString().slice(0,10);
+        if(ctx==='expenses'){ document.getElementById('expFrom').value=f; document.getElementById('expTo').value=t; if(window.renderExpensesPage) renderExpensesPage(filtered); }
+        if(ctx==='income'){ document.getElementById('incFrom').value=f; document.getElementById('incTo').value=t; if(window.renderIncomePage) renderIncomePage(filtered); }
+      }
+      div.style.display='none';
+    });
+  }
+
+  // function to open modal with context
+  window.openFilterModal = function(ctx){ const modal = document.getElementById('globalFilterModal'); if(modal){ modal.style.display='flex'; modal.dataset.context = ctx; } };
+
+  // expose helper used earlier
+  function openFilterModal(ctx){ window.openFilterModal(ctx); }
+
+  // Shorten dates visually in tables
+  function shortifyDate(text){ if(!text) return text; const m=text.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[3]+'/'+m[2]+'/'+m[1].slice(2); return text; }
+  function processTableDates(root){ root=root||document; root.querySelectorAll('table td').forEach(td=>{ if(td.getAttribute('data-orig-date')) return; const txt=td.textContent.trim(); if(/\d{4}-\d{2}-\d{2}/.test(txt)){ td.setAttribute('data-orig-date', txt); td.textContent=shortifyDate(txt); td.classList.add('short-date'); } }); }
+  const obs=new MutationObserver((mutations)=>{ mutations.forEach(m=>{ m.addedNodes.forEach(n=>{ if(n.nodeType===1) processTableDates(n); }); }); processTableDates(document); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  processTableDates(document);
+
+  // Auto-scale big numbers
+  function autoscaleBigs(){ document.querySelectorAll('#page-home .card .big, #sdBalance').forEach(el=>{ let fs=parseFloat(window.getComputedStyle(el).fontSize); el.style.fontSize=''; while(el.scrollWidth>el.clientWidth && fs>10){ fs-=1; el.style.fontSize=fs+'px'; } }); }
+  window.addEventListener('resize', autoscaleBigs); setTimeout(autoscaleBigs,200);
+});
+
+// Auto resize balance text
+const balanceBox = document.getElementById('sdBalance');
+if (balanceBox) {
+  const resizeBalanceText = () => {
+    const maxWidth = balanceBox.offsetWidth - 20; // ruang aman
+    let fontSize = 32; // font awal
+    balanceBox.style.fontSize = fontSize + 'px';
+    while (balanceBox.scrollWidth > maxWidth && fontSize > 12) {
+      fontSize -= 1;
+      balanceBox.style.fontSize = fontSize + 'px';
+    }
+  };
+  // Jalankan pas halaman siap dan pas balance berubah
+  resizeBalanceText();
+  const obs = new MutationObserver(resizeBalanceText);
+  obs.observe(balanceBox, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('resize', resizeBalanceText);
+}
+
+...
+function renderExpensesPage
+// (lanjutan kode JS di atas)
+
+
+<!-- ======== FILTER MODAL ======== -->
+<div id="filterModal" 
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); 
+            backdrop-filter: blur(4px); z-index:999; justify-content:center; align-items:center;">
+  <div style="background:white; border-radius:14px; padding:20px; width:90%; max-width:500px; box-shadow:0 10px 30px rgba(0,0,0,0.2); position:relative;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-weight:900;color:#ff6fa8;">Filter Transaksi</h3>
+      <button id="filterCloseBtn" style="border:0;background:none;font-weight:900;color:#ff6fa8;cursor:pointer;">Tutup</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <label><input type="radio" name="filterRange" value="7days"> 7 hari terakhir</label>
+      <label><input type="radio" name="filterRange" value="month"> Bulan ini</label>
+      <label><input type="radio" name="filterRange" value="custom"> Pilih tanggal</label>
+      <div id="customDateRange" style="display:flex;gap:8px;">
+        <input type="date" id="filterStart" style="flex:1;">
+        <input type="date" id="filterEnd" style="flex:1;">
+      </div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+      <button id="filterResetBtn" class="btn secondary">Reset</button>
+      <button id="filterApplyBtn" class="btn">Pasang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== FILTER MODAL ======== -->
+<div id="filterModal" 
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px); z-index:999; justify-content:center; align-items:center;">
+  <div style="background:white; border-radius:14px; padding:20px; width:90%; max-width:500px; box-shadow:0 10px 30px rgba(0,0,0,0.2); position:relative;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-weight:900;color:#ff6fa8;">Filter Transaksi</h3>
+      <button id="filterCloseBtn" style="border:0;background:none;font-weight:900;color:#ff6fa8;cursor:pointer;">Tutup</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <label><input type="radio" name="filterRange" value="7days"> 7 hari terakhir</label>
+      <label><input type="radio" name="filterRange" value="month"> Bulan ini</label>
+      <label><input type="radio" name="filterRange" value="custom"> Pilih tanggal</label>
+      <div id="customDateRange" style="display:flex;gap:8px;">
+        <input type="date" id="filterStart" style="flex:1;">
+        <input type="date" id="filterEnd" style="flex:1;">
+      </div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+      <button id="filterResetBtn" class="btn secondary">Reset</button>
+      <button id="filterApplyBtn" class="btn">Pasang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== FILTER POPUP FUNCTIONAL ========== */
+const filterModal = document.getElementById("filterModal");
+const filterCloseBtn = document.getElementById("filterCloseBtn");
+const filterApplyBtn = document.getElementById("filterApplyBtn");
+const filterResetBtn = document.getElementById("filterResetBtn");
+const radios = document.querySelectorAll('input[name="filterRange"]');
+const customDateRange = document.getElementById("customDateRange");
+
+function openFilterModal(page){
+  filterModal.dataset.page = page;
+  filterModal.style.display = "flex";
+}
+
+function closeFilterModal(){
+  filterModal.style.display = "none";
+  document.querySelectorAll('input[name="filterRange"]').forEach(r=>r.checked=false);
+  document.getElementById("filterStart").value = "";
+  document.getElementById("filterEnd").value = "";
+}
+
+/* tampil / sembunyi custom date range */
+radios.forEach(radio=>{
+  radio.addEventListener("change", ()=>{
+    if(radio.value==="custom") customDateRange.style.display="flex";
+    else customDateRange.style.display="none";
+  });
+});
+
+/* tombol close */
+filterCloseBtn.addEventListener("click", closeFilterModal);
+
+/* tombol Reset */
+filterResetBtn.addEventListener("click", ()=>{
+  const page = filterModal.dataset.page;
+  closeFilterModal();
+  if(page==="expenses") renderExpensesPage(filtered);
+  if(page==="income") renderIncomePage(filtered);
+  alert("Tampilan sudah dikembalikan ke semua transaksi 😎");
+});
+
+/* tombol Pasang / Apply */
+filterApplyBtn.addEventListener("click", ()=>{
+  const page = filterModal.dataset.page;
+  let start=null, end=null;
+  const choice = document.querySelector('input[name="filterRange"]:checked')?.value;
+
+  const now = new Date();
+  if(choice==="7days"){
+    end = now;
+    start = new Date(now);
+    start.setDate(now.getDate() - 7);
+  } else if(choice==="month"){
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+    end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  } else if(choice==="custom"){
+    start = new Date(document.getElementById("filterStart").value);
+    end = new Date(document.getElementById("filterEnd").value);
+  }
+
+  if(!start || !end || isNaN(start) || isNaN(end)){
+    alert("Tanggal belum lengkap!");
+    return;
+  }
+
+  const filtered = state.transactions.filter(t=>{
+    if(page==="expenses" && t.type!=="expense") return false;
+    if(page==="income" && t.type!=="income") return false;
+    const d = new Date(t.date);
+    return d>=start && d<=end;
+  });
+
+  // Render hasil filter
+  if(page==="expenses"){
+    renderExpensesPage(filtered);
+  } else if(page==="income"){
+    renderIncomePage(filtered);
+  }
+
+  closeFilterModal();
+});
+
+/* Buka popup dari tombol filter */
+document.getElementById("expFilterBtn").addEventListener("click", ()=> openFilterModal("expenses"));
+document.getElementById("incFilterBtn").addEventListener("click", ()=> openFilterModal("income"));
+
+/* Reset dari tombol utama */
+document.getElementById("expResetBtn").addEventListener("click", ()=> renderExpensesPage());
+document.getElementById("incResetBtn").addEventListener("click", ()=> renderIncomePage());
+</script>
+
+
+<script>
+// --- Expense & Income Filter & SourceBalances logic ---
+// current filters
+let expenseFilter = null; // {desc, from, to}
+let incomeFilter = null;
+
+function dateInRange(dateISO, fromISO, toISO){
+  const d = new Date(dateISO);
+  if(fromISO){
+    const f = new Date(fromISO);
+    if(d < f) return false;
+  }
+  if(toISO){
+    const t = new Date(toISO);
+    // include day
+    t.setHours(23,59,59,999);
+    if(d > t) return false;
+  }
+  return true;
+}
+
+function groupByDesc(trans){
+  const map = {};
+  trans.forEach(t=>{
+    const key = (t.desc || "Other").trim();
+    if(!map[key]) map[key] = { total:0, icon: t.iconImage || null };
+    map[key].total += Number(t.amount || 0);
+    if(t.iconImage) map[key].icon = t.iconImage;
+  });
+  return map;
+}
+
+function renderExpensesPage(filter){
+  // filtered transactions
+  const filtered = state.transactions.filter(t=> t.type === "expense")
+    .filter(t=>{
+      if(!filter) return true;
+      if(filter.desc && filter.desc.trim() !== ""){
+        if(!(t.desc && t.desc.toLowerCase().includes(filter.desc.toLowerCase()))) return false;
+      }
+      if(filter.from && !dateInRange(t.date, filter.from, filter.to)) return false;
+      if(filter.from && !filter.to && !dateInRange(t.date, filter.from, new Date().toISOString().slice(0,10))) return false;
+      if(filter.from===undefined && filter.to) {
+        // only to provided
+        if(!dateInRange(t.date, null, filter.to)) return false;
+      }
+      return true;
+    });
+
+  // table
+  const tbody = document.getElementById("expAllTbody");
+  tbody.innerHTML = "";
+  if(filtered.length === 0){
+    tbody.innerHTML = "<tr><td colspan='4' class='muted'>No transactions</td></tr>";
+  } else {
+    filtered.forEach(tx=>{
+      const src = state.sources.find(s=>s.id===tx.sourceId) || {name:"-"};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc}</td><td>${src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // source balances panel (on right)
+  const sbWrap = document.getElementById("expSourceBalances");
+  sbWrap.innerHTML = "";
+  const grouped = groupByDesc(filtered);
+  if(Object.keys(grouped).length === 0){
+    sbWrap.innerHTML = "<div class='muted'>No categories</div>";
+  } else {
+    Object.keys(grouped).forEach(k=>{
+      const item = grouped[k];
+      const div = document.createElement("div"); div.className = "source-row";
+      div.innerHTML = `<div class="src-icon" style="width:40px;height:40px"><img src="${item.icon||DEFAULT_ICON}"></div>
+        <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(item.total)} total</div></div>`;
+      sbWrap.appendChild(div);
+    });
+  }
+
+  // source balances modal list
+  const expSourceList = document.getElementById("expSourceList");
+  expSourceList.innerHTML = "";
+  Object.keys(grouped).forEach(k=>{
+    const it = grouped[k];
+    const el = document.createElement("div"); el.className = "source-row";
+    el.innerHTML = `<div class="src-icon" style="width:48px;height:48px"><img src="${it.icon||DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(it.total)} total</div></div>`;
+    expSourceList.appendChild(el);
+  });
+
+  // charts
+  // Pie
+  const pieLabels = Object.keys(grouped);
+  const pieData = pieLabels.map(l=> grouped[l].total);
+  if(expPie) expPie.destroy();
+  const pieCtx = document.getElementById("expPieChart");
+  expPie = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: { labels: pieLabels, datasets: [{ data: pieData }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+
+  // Line: group by month (from filtered)
+  const monthly = {};
+  filtered.forEach(t=>{
+    const d = new Date(t.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    monthly[key] = (monthly[key]||0) + Number(t.amount);
+  });
+  const months = Object.keys(monthly).sort();
+  const lineData = months.map(m=> monthly[m]);
+  if(expLine) expLine.destroy();
+  const lineCtx = document.getElementById("expLineChart");
+  expLine = new Chart(lineCtx, {
+    type: 'line',
+    data: { labels: months, datasets:[{ label:'Expenses', data: lineData, fill:false }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+}
+
+function renderIncomePage(filter){
+  const filtered = state.transactions.filter(t=> t.type === "income")
+    .filter(t=>{
+      if(!filter) return true;
+      if(filter.desc && filter.desc.trim() !== ""){
+        if(!(t.desc && t.desc.toLowerCase().includes(filter.desc.toLowerCase()))) return false;
+      }
+      if(filter.from && !dateInRange(t.date, filter.from, filter.to)) return false;
+      if(filter.from && !filter.to && !dateInRange(t.date, filter.from, new Date().toISOString().slice(0,10))) return false;
+      if(filter.from===undefined && filter.to) {
+        if(!dateInRange(t.date, null, filter.to)) return false;
+      }
+      return true;
+    });
+
+  // table
+  const tbody = document.getElementById("incAllTbody");
+  tbody.innerHTML = "";
+  if(filtered.length === 0){
+    tbody.innerHTML = "<tr><td colspan='3' class='muted'>No transactions</td></tr>";
+  } else {
+    filtered.forEach(tx=>{
+      const src = state.sources.find(s=>s.id===tx.sourceId) || {name:"-"};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc||src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // right panel totals
+  const sbWrap = document.getElementById("incSourceTotals");
+  sbWrap.innerHTML = "";
+  const grouped = groupByDesc(filtered);
+  if(Object.keys(grouped).length === 0){
+    sbWrap.innerHTML = "<div class='muted'>No categories</div>";
+  } else {
+    Object.keys(grouped).forEach(k=>{
+      const item = grouped[k];
+      const div = document.createElement("div"); div.className = "source-row";
+      div.innerHTML = `<div class="src-icon" style="width:40px;height:40px"><img src="${item.icon||DEFAULT_ICON}"></div>
+        <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(item.total)} total</div></div>`;
+      sbWrap.appendChild(div);
+    });
+  }
+
+  // modal list
+  const incSourceList = document.getElementById("incSourceList");
+  incSourceList.innerHTML = "";
+  Object.keys(grouped).forEach(k=>{
+    const it = grouped[k];
+    const el = document.createElement("div"); el.className = "source-row";
+    el.innerHTML = `<div class="src-icon" style="width:48px;height:48px"><img src="${it.icon||DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(it.total)} total</div></div>`;
+    incSourceList.appendChild(el);
+  });
+
+  // Pie
+  const pieLabels = Object.keys(grouped);
+  const pieData = pieLabels.map(l=> grouped[l].total);
+  if(incPie) incPie.destroy();
+  const pieCtx = document.getElementById("incPieChart");
+  incPie = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: { labels: pieLabels, datasets: [{ data: pieData }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+
+  // Line monthly
+  const monthly = {};
+  filtered.forEach(t=>{
+    const d = new Date(t.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    monthly[key] = (monthly[key]||0) + Number(t.amount);
+  });
+  const months = Object.keys(monthly).sort();
+  const lineData = months.map(m=> monthly[m]);
+  if(incLine) incLine.destroy();
+  const lineCtx = document.getElementById("incLineChart");
+  incLine = new Chart(lineCtx, {
+    type: 'line',
+    data: { labels: months, datasets:[{ label:'Income', data: lineData, fill:false }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+}
+
+// --- modal wiring ---
+document.addEventListener("DOMContentLoaded", ()=>{
+  // Expenses
+  document.getElementById("expFilterBtn").addEventListener("click", ()=>{ document.getElementById("expFilterModal").style.display = "flex"; document.getElementById("expFilterFrom").value = ""; document.getElementById("expFilterTo").value = ""; document.getElementById("expFilterDesc").value = ""; });
+  document.getElementById("expFilterClose").addEventListener("click", ()=> document.getElementById("expFilterModal").style.display = "none");
+  document.getElementById("expFilterCancel").addEventListener("click", ()=> document.getElementById("expFilterModal").style.display = "none");
+  document.getElementById("expFilterApply").addEventListener("click", ()=>{
+    const desc = document.getElementById("expFilterDesc").value.trim();
+    const from = document.getElementById("expFilterFrom").value;
+    const to = document.getElementById("expFilterTo").value;
+    expenseFilter = { desc: desc||null, from: from||null, to: to||null };
+    document.getElementById("expFilterModal").style.display = "none";
+    renderExpensesPage(expenseFilter);
+  });
+  document.getElementById("expResetBtn").addEventListener("click", ()=>{
+    expenseFilter = null;
+    document.getElementById("expFilterModal").style.display = "none";
+    renderExpensesPage(null);
+  });
+  document.getElementById("expSourceBtn").addEventListener("click", ()=>{ document.getElementById("expSourceModal").style.display = "flex"; });
+  document.getElementById("expSourceClose").addEventListener("click", ()=> document.getElementById("expSourceModal").style.display = "none");
+
+  // Income
+  document.getElementById("incFilterBtn").addEventListener("click", ()=>{ document.getElementById("incFilterModal").style.display = "flex"; document.getElementById("incFilterFrom").value = ""; document.getElementById("incFilterTo").value = ""; document.getElementById("incFilterDesc").value = ""; });
+  document.getElementById("incFilterClose").addEventListener("click", ()=> document.getElementById("incFilterModal").style.display = "none");
+  document.getElementById("incFilterCancel").addEventListener("click", ()=> document.getElementById("incFilterModal").style.display = "none");
+  document.getElementById("incFilterApply").addEventListener("click", ()=>{
+    const desc = document.getElementById("incFilterDesc").value.trim();
+    const from = document.getElementById("incFilterFrom").value;
+    const to = document.getElementById("incFilterTo").value;
+    incomeFilter = { desc: desc||null, from: from||null, to: to||null };
+    document.getElementById("incFilterModal").style.display = "none";
+    renderIncomePage(incomeFilter);
+  });
+  document.getElementById("incResetBtn").addEventListener("click", ()=>{
+    incomeFilter = null;
+    document.getElementById("incFilterModal").style.display = "none";
+    renderIncomePage(null);
+  });
+  
+// === RENDER INCOME SOURCE MODAL (list all wallets / sources) ===
+function renderIncomeSourcesModal() {
+  const wrap = document.getElementById("incSourceList");
+  wrap.innerHTML = "";
+  if (state.sources.length === 0) {
+    wrap.innerHTML = "<div class='muted'>Belum ada sumber dana.</div>";
+    return;
+  }
+  state.sources.forEach(src => {
+    const div = document.createElement("div");
+    div.className = "source-row";
+    div.innerHTML = `
+      <div class="src-icon"><img src="${src.iconImage || DEFAULT_ICON}" alt=""></div>
+      <div class="src-meta">
+        <div class="src-name">${src.name}</div>
+        <div class="src-sub">${rupiah(src.balance)} saldo saat ini</div>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+// buka modal
+document.getElementById("incSourceBtn").addEventListener("click", () => {
+  renderIncomeSourcesModal();
+  document.getElementById("incSourceModal").style.display = "flex";
+});
+
+// tutup modal
+document.getElementById("incSourceClose").addEventListener("click", () => {
+  document.getElementById("incSourceModal").style.display = "none";
+});
+
+
+  // initial render
+  renderHome();
+  renderAeQuickList();
+  renderAeTx();
+  renderReimbursList();
+  renderExpensesPage(null);
+  renderIncomePage(null);
+});
+</script>
+
+</body>
+
+<!-- ===============================
+     FILTER + RESET POPUP (v4 Full Sync)
+     =============================== -->
+<script>
+
+
+  /* ====================
+     EXPENSES BUTTONS
+     ==================== */
+  const expFilterBtn = document.getElementById("expFilterBtn");
+  const expResetBtn = document.getElementById("expResetBtn");
+  if (expFilterBtn && expResetBtn) {
+    expFilterBtn.onclick = () => showPopup("expenses");
+    expResetBtn.onclick = () => renderExpensesPage(filtered); // Reset = tampil semua
+  }
+
+  /* ====================
+     INCOME BUTTONS
+     ==================== */
+  const incFilterBtn = document.getElementById("incFilterBtn");
+  const incResetBtn = document.getElementById("incResetBtn");
+  if (incFilterBtn && incResetBtn) {
+    incFilterBtn.onclick = () => showPopup("income");
+    incResetBtn.onclick = () => renderIncomePage(filtered); // Reset = tampil semua
+  }
+
+});
+</script>
+
+<script>
+// --- Expense & Income Filter & SourceBalances logic ---
+// current filters
+let expenseFilter = null; // {desc, from, to}
+let incomeFilter = null;
+
+function dateInRange(dateISO, fromISO, toISO){
+  const d = new Date(dateISO);
+  if(fromISO){
+    const f = new Date(fromISO);
+    if(d < f) return false;
+  }
+  if(toISO){
+    const t = new Date(toISO);
+    // include day
+    t.setHours(23,59,59,999);
+    if(d > t) return false;
+  }
+  return true;
+}
+
+function groupByDesc(trans){
+  const map = {};
+  trans.forEach(t=>{
+    const key = (t.desc || "Other").trim();
+    if(!map[key]) map[key] = { total:0, icon: t.iconImage || null };
+    map[key].total += Number(t.amount || 0);
+    if(t.iconImage) map[key].icon = t.iconImage;
+  });
+  return map;
+}
+
+function renderExpensesPage(filter){
+  // filtered transactions
+  const filtered = state.transactions.filter(t=> t.type === "expense")
+    .filter(t=>{
+      if(!filter) return true;
+      if(filter.desc && filter.desc.trim() !== ""){
+        if(!(t.desc && t.desc.toLowerCase().includes(filter.desc.toLowerCase()))) return false;
+      }
+      if(filter.from && !dateInRange(t.date, filter.from, filter.to)) return false;
+      if(filter.from && !filter.to && !dateInRange(t.date, filter.from, new Date().toISOString().slice(0,10))) return false;
+      if(filter.from===undefined && filter.to) {
+        // only to provided
+        if(!dateInRange(t.date, null, filter.to)) return false;
+      }
+      return true;
+    });
+
+  // table
+  const tbody = document.getElementById("expAllTbody");
+  tbody.innerHTML = "";
+  if(filtered.length === 0){
+    tbody.innerHTML = "<tr><td colspan='4' class='muted'>No transactions</td></tr>";
+  } else {
+    filtered.forEach(tx=>{
+      const src = state.sources.find(s=>s.id===tx.sourceId) || {name:"-"};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc}</td><td>${src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // source balances panel (on right)
+  const sbWrap = document.getElementById("expSourceBalances");
+  sbWrap.innerHTML = "";
+  const grouped = groupByDesc(filtered);
+  if(Object.keys(grouped).length === 0){
+    sbWrap.innerHTML = "<div class='muted'>No categories</div>";
+  } else {
+    Object.keys(grouped).forEach(k=>{
+      const item = grouped[k];
+      const div = document.createElement("div"); div.className = "source-row";
+      div.innerHTML = `<div class="src-icon" style="width:40px;height:40px"><img src="${item.icon||DEFAULT_ICON}"></div>
+        <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(item.total)} total</div></div>`;
+      sbWrap.appendChild(div);
+    });
+  }
+
+  // source balances modal list
+  const expSourceList = document.getElementById("expSourceList");
+  expSourceList.innerHTML = "";
+  Object.keys(grouped).forEach(k=>{
+    const it = grouped[k];
+    const el = document.createElement("div"); el.className = "source-row";
+    el.innerHTML = `<div class="src-icon" style="width:48px;height:48px"><img src="${it.icon||DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(it.total)} total</div></div>`;
+    expSourceList.appendChild(el);
+  });
+
+  // charts
+  // Pie
+  const pieLabels = Object.keys(grouped);
+  const pieData = pieLabels.map(l=> grouped[l].total);
+  if(expPie) expPie.destroy();
+  const pieCtx = document.getElementById("expPieChart");
+  eexpPie = new Chart(pieCtx, {
+  type: 'doughnut',
+  data: { labels: pieLabels, datasets: [{ data: pieData }] },
+  options: {
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        color: '#333',
+        font: { weight: 'bold' },
+        formatter: (value, context) => {
+          const total = context.chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
+          const percent = total ? (value / total * 100).toFixed(1) + '%' : '0%';
+          return percent;
+        }
+      }
+    },
+    maintainAspectRatio: false
+  },
+  plugins: [ChartDataLabels] // ⬅️ aktifkan plugin datalabels
+});
+
+
+  // Line: group by month (from filtered)
+  const monthly = {};
+  filtered.forEach(t=>{
+    const d = new Date(t.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    monthly[key] = (monthly[key]||0) + Number(t.amount);
+  });
+  const months = Object.keys(monthly).sort();
+  const lineData = months.map(m=> monthly[m]);
+  if(expLine) expLine.destroy();
+  const lineCtx = document.getElementById("expLineChart");
+  expLine = new Chart(lineCtx, {
+    type: 'line',
+    data: { labels: months, datasets:[{ label:'Expenses', data: lineData, fill:false }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+}
+
+function renderIncomePage(filter){
+  const filtered = state.transactions.filter(t=> t.type === "income")
+    .filter(t=>{
+      if(!filter) return true;
+      if(filter.desc && filter.desc.trim() !== ""){
+        if(!(t.desc && t.desc.toLowerCase().includes(filter.desc.toLowerCase()))) return false;
+      }
+      if(filter.from && !dateInRange(t.date, filter.from, filter.to)) return false;
+      if(filter.from && !filter.to && !dateInRange(t.date, filter.from, new Date().toISOString().slice(0,10))) return false;
+      if(filter.from===undefined && filter.to) {
+        if(!dateInRange(t.date, null, filter.to)) return false;
+      }
+      return true;
+    });
+
+  // table
+  const tbody = document.getElementById("incAllTbody");
+  tbody.innerHTML = "";
+  if(filtered.length === 0){
+    tbody.innerHTML = "<tr><td colspan='3' class='muted'>No transactions</td></tr>";
+  } else {
+    filtered.forEach(tx=>{
+      const src = state.sources.find(s=>s.id===tx.sourceId) || {name:"-"};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${tx.date}</td><td>${tx.desc||src.name}</td><td class="amount">${rupiah(tx.amount)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // right panel totals
+  const sbWrap = document.getElementById("incSourceTotals");
+  sbWrap.innerHTML = "";
+  const grouped = groupByDesc(filtered);
+  if(Object.keys(grouped).length === 0){
+    sbWrap.innerHTML = "<div class='muted'>No categories</div>";
+  } else {
+    Object.keys(grouped).forEach(k=>{
+      const item = grouped[k];
+      const div = document.createElement("div"); div.className = "source-row";
+      div.innerHTML = `<div class="src-icon" style="width:40px;height:40px"><img src="${item.icon||DEFAULT_ICON}"></div>
+        <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(item.total)} total</div></div>`;
+      sbWrap.appendChild(div);
+    });
+  }
+
+  // modal list
+  const incSourceList = document.getElementById("incSourceList");
+  incSourceList.innerHTML = "";
+  Object.keys(grouped).forEach(k=>{
+    const it = grouped[k];
+    const el = document.createElement("div"); el.className = "source-row";
+    el.innerHTML = `<div class="src-icon" style="width:48px;height:48px"><img src="${it.icon||DEFAULT_ICON}"></div>
+      <div class="src-meta"><div class="src-name">${k}</div><div class="src-sub">${rupiah(it.total)} total</div></div>`;
+    incSourceList.appendChild(el);
+  });
+
+  // --- Pie by Wallet (saldo terbaru) ---
+const totalSaldo = state.sources.reduce((sum, src) => sum + Number(src.balance || 0), 0);
+const grouped = {};
+state.sources.forEach(src => {
+  const persen = totalSaldo ? ((Number(src.balance || 0) / totalSaldo) * 100).toFixed(1) : 0;
+  grouped[src.name] = { total: Number(src.balance || 0), persen: persen };
+});
+
+// Update legend (nama + persentase)
+const incLegend = document.getElementById("incLegend");
+if (incLegend) {
+  incLegend.innerHTML = "";
+  Object.keys(grouped).forEach(nama => {
+    const div = document.createElement("div");
+    div.className = "legend-row";
+    div.textContent = `${nama}    ${grouped[nama].persen}%`;
+    incLegend.appendChild(div);
+  });
+}
+
+// Donut chart pakai saldo per wallet
+const pieLabels = Object.keys(grouped);
+const pieData = pieLabels.map(l => grouped[l].total);
+if (incPie) incPie.destroy();
+const pieCtx = document.getElementById("incPieChart");
+incPie = new Chart(pieCtx, {
+  type: 'doughnut',
+  data: { labels: pieLabels, datasets: [{ data: pieData }] },
+  options: { plugins: { legend: { display: false } }, maintainAspectRatio: false }
+});
+
+  // Line monthly
+  const monthly = {};
+  filtered.forEach(t=>{
+    const d = new Date(t.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    monthly[key] = (monthly[key]||0) + Number(t.amount);
+  });
+  const months = Object.keys(monthly).sort();
+  const lineData = months.map(m=> monthly[m]);
+  if(incLine) incLine.destroy();
+  const lineCtx = document.getElementById("incLineChart");
+  incLine = new Chart(lineCtx, {
+    type: 'line',
+    data: { labels: months, datasets:[{ label:'Income', data: lineData, fill:false }] },
+    options: { plugins:{ legend:{ display:false } }, maintainAspectRatio:false }
+  });
+}
+
+// --- modal wiring ---
+document.addEventListener("DOMContentLoaded", ()=>{
+  // Expenses
+  document.getElementById("expFilterBtn").addEventListener("click", ()=>{ document.getElementById("expFilterModal").style.display = "flex"; document.getElementById("expFilterFrom").value = ""; document.getElementById("expFilterTo").value = ""; document.getElementById("expFilterDesc").value = ""; });
+  document.getElementById("expFilterClose").addEventListener("click", ()=> document.getElementById("expFilterModal").style.display = "none");
+  document.getElementById("expFilterCancel").addEventListener("click", ()=> document.getElementById("expFilterModal").style.display = "none");
+  document.getElementById("expFilterApply").addEventListener("click", ()=>{
+    const desc = document.getElementById("expFilterDesc").value.trim();
+    const from = document.getElementById("expFilterFrom").value;
+    const to = document.getElementById("expFilterTo").value;
+    expenseFilter = { desc: desc||null, from: from||null, to: to||null };
+    document.getElementById("expFilterModal").style.display = "none";
+    renderExpensesPage(expenseFilter);
+  });
+  document.getElementById("expResetBtn").addEventListener("click", ()=>{
+    expenseFilter = null;
+    document.getElementById("expFilterModal").style.display = "none";
+    renderExpensesPage(null);
+  });
+  document.getElementById("expSourceBtn").addEventListener("click", ()=>{ document.getElementById("expSourceModal").style.display = "flex"; });
+  document.getElementById("expSourceClose").addEventListener("click", ()=> document.getElementById("expSourceModal").style.display = "none");
+
+  // Income
+  document.getElementById("incFilterBtn").addEventListener("click", ()=>{ document.getElementById("incFilterModal").style.display = "flex"; document.getElementById("incFilterFrom").value = ""; document.getElementById("incFilterTo").value = ""; document.getElementById("incFilterDesc").value = ""; });
+  document.getElementById("incFilterClose").addEventListener("click", ()=> document.getElementById("incFilterModal").style.display = "none");
+  document.getElementById("incFilterCancel").addEventListener("click", ()=> document.getElementById("incFilterModal").style.display = "none");
+  document.getElementById("incFilterApply").addEventListener("click", ()=>{
+    const desc = document.getElementById("incFilterDesc").value.trim();
+    const from = document.getElementById("incFilterFrom").value;
+    const to = document.getElementById("incFilterTo").value;
+    incomeFilter = { desc: desc||null, from: from||null, to: to||null };
+    document.getElementById("incFilterModal").style.display = "none";
+    renderIncomePage(incomeFilter);
+  });
+  document.getElementById("incResetBtn").addEventListener("click", ()=>{
+    incomeFilter = null;
+    document.getElementById("incFilterModal").style.display = "none";
+    renderIncomePage(null);
+  });
+  
+// === RENDER INCOME SOURCE MODAL (list all wallets / sources) ===
+function renderIncomeSourcesModal() {
+  const wrap = document.getElementById("incSourceList");
+  wrap.innerHTML = "";
+  if (state.sources.length === 0) {
+    wrap.innerHTML = "<div class='muted'>Belum ada sumber dana.</div>";
+    return;
+  }
+  state.sources.forEach(src => {
+    const div = document.createElement("div");
+    div.className = "source-row";
+    div.innerHTML = `
+      <div class="src-icon"><img src="${src.iconImage || DEFAULT_ICON}" alt=""></div>
+      <div class="src-meta">
+        <div class="src-name">${src.name}</div>
+        <div class="src-sub">${rupiah(src.balance)} saldo saat ini</div>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+// buka modal
+document.getElementById("incSourceBtn").addEventListener("click", () => {
+  renderIncomeSourcesModal();
+  document.getElementById("incSourceModal").style.display = "flex";
+});
+
+// tutup modal
+document.getElementById("incSourceClose").addEventListener("click", () => {
+  document.getElementById("incSourceModal").style.display = "none";
+});
+
+
+  // initial render
+  renderHome();
+  renderAeQuickList();
+  renderAeTx();
+  renderReimbursList();
+  renderExpensesPage(null);
+  renderIncomePage(null);
+});
+</script>
+
+</body>
+</html>
